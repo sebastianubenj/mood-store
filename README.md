@@ -1,84 +1,81 @@
-# weaveui
+# mood. — a storefront built with Weave UI
 
-React + TypeScript design system and storefront in one git repo. Visual language comes from [Figma](https://www.figma.com/design/PMZpYxijxLhjDlvMbtVY5j/weaveui).
+mood. is a conceptual commerce experience for a creative audio technology brand. It brings together a responsive storefront, an accessible design system, and a Figma-to-code workflow in one project. The store is a portfolio demo: checkout and payment methods are simulated.
 
-- `packages/ds` (`@weaveui/ds`): tokens, foundations, controls, icons, and the six form patterns. Storybook on port 6006 is the DS catalog.
-- `apps/store` (`@weaveui/store`): routes, AuthLayout, Navigation, ProductCard, Home, product assets. Consumes the DS through its package exports. `npm run dev` runs this app.
+![mood. storefront showing the product catalog](docs/images/mood-store.png)
 
-Do not copy Button or other DS components into the store. The DS can be built and packed for local validation; it remains private and is not published to a registry.
+The project is an exploration of design engineering: translating visual decisions into reusable, tested interfaces while keeping the product experience and the design system connected.
 
-## Run
+## The experience
+
+- Browse and search a catalog, explore product details, and manage a bag that persists in the browser.
+- Create an account, sign in, recover a password, and manage saved shipping addresses and demo payment methods.
+- Complete a simulated checkout and explore editorial pages about the brand and its design approach.
+- Explore the foundations, components, states, and interactions in Storybook, including light and dark themes.
+
+## From Figma to code
+
+Weave UI is the React and TypeScript design system behind mood. Its visual language comes from [Figma](https://www.figma.com/design/PMZpYxijxLhjDlvMbtVY5j/weaveui). Figma variables are exported and normalized into primitive and semantic tokens; Style Dictionary transforms those sources into CSS consumed by the components and storefront. Typography and effect styles are maintained in the token source alongside the normalized variables.
+
+The workflow combines design inspection through Figma MCP, AI-assisted implementation, and human review. Existing tokens, React components, Tailwind CSS v4, shadcn conventions, and Base UI primitives provide the foundation; Storybook, accessibility checks, interaction tests, and builds help verify the result. Repository guidance in [`AGENTS.md`](AGENTS.md) gives coding agents shared context about the system and its implementation constraints. AI assists the workflow; it does not replace design decisions or review.
+
+- **mood. storefront:** `apps/store` (`@mood/store`).
+- **Weave UI design system:** `packages/ds` (`@weaveui/ds`).
+- **Design source:** [Figma file](https://www.figma.com/design/PMZpYxijxLhjDlvMbtVY5j/weaveui).
+
+## Run locally
 
 ```bash
 npm install
 npx playwright install chromium
-npm run storybook
-```
-
-Design system Storybook: [http://localhost:6006](http://localhost:6006)
-
-```bash
 npm run dev
 ```
 
-Store: [http://localhost:5173](http://localhost:5173)
+Open the store at [http://localhost:5173](http://localhost:5173). The store consumes the built design system workspace package; its npm scripts build the package as needed.
 
-Build the local DS package artifact with `npm run build:package --workspace @weaveui/ds`. Store resolves the compiled package entry, declarations, and stylesheet through npm workspace exports; it does not alias the DS source tree.
-
-Copy `apps/store/.env.example` to `apps/store/.env` and set the Supabase project URL and public anon key to enable authentication. Configure the project's allowed email redirects for `/login` and `/reset-password` on your local and deployed origins. The forms require passwords of at least 15 characters; configure the backend password policy accordingly in [Supabase Auth](https://supabase.com/docs/guides/auth/password-security).
-
-For account-bound shipping addresses and demo cards, apply `supabase/migrations/202612030001_saved_checkout_data.sql` in the project's Supabase SQL Editor. New accounts start with no saved data. Guest changes stay in the current browser tab's session; only card display metadata and billing addresses are stored, never full card numbers or security codes.
-
-Registration and password recovery check compromised passwords on submission using the [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#PwnedPasswords). Only a five-character SHA-1 prefix is sent, with response padding; the password and full hash stay in the browser. An unavailable check blocks submission and allows retry. This client check complements the backend policy.
-
-The demo bag persists product IDs and quantities in this browser, independent of the signed-in account; it does not sync across devices. Guest addresses and demo cards stay in the current tab and are not transferred to an account on sign-in. Checkout and order confirmation are simulated: no payment is processed, email sent, or order stored in a database. The confirmation remains in browser history while that entry is available. Storybook's authentication flows use a simulated Supabase client and password checker, so interaction tests do not create real accounts or call either service.
+To run the design system or store Storybook:
 
 ```bash
+npm run storybook
 npm run storybook:store
 ```
 
-Store Storybook (views and commerce components): [http://localhost:6007](http://localhost:6007)
+The design system catalog runs at [http://localhost:6006](http://localhost:6006), and the store's views and commerce components at [http://localhost:6007](http://localhost:6007).
+
+## Authentication and demo data
+
+Copy `apps/store/.env.example` to `apps/store/.env` and set the Supabase project URL and public anon key to enable authentication. Configure allowed email redirects for `/login` and `/reset-password` on local and deployed origins. The forms require passwords of at least 15 characters; configure the backend password policy accordingly in [Supabase Auth](https://supabase.com/docs/guides/auth/password-security).
+
+For account-bound shipping addresses and demo cards, apply `supabase/migrations/202612030001_saved_checkout_data.sql` in the project's Supabase SQL Editor. New accounts start with no saved data. Only card display metadata and billing addresses are stored, never full card numbers or security codes.
+
+The bag persists product IDs and quantities in the current browser and does not sync across accounts or devices. Guest addresses and demo cards stay in the current tab and are not transferred to an account on sign-in. Checkout and order confirmation are simulated: no payment is processed, email sent, or order stored in a database. Confirmation remains in browser history while that entry is available.
+
+Registration and password recovery check compromised passwords using the [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#PwnedPasswords). Only a five-character SHA-1 prefix is sent, with response padding; the password and full hash stay in the browser. An unavailable check blocks submission and allows retry. This client check complements the backend policy.
+
+## Verification
 
 ```bash
 npm run check
 ```
 
-`check` runs typecheck, lint, token tests, Storybook interaction tests, and production builds for every workspace.
+This runs type checking, lint, token tests, Storybook interaction and accessibility tests, and production builds. Storybook authentication flows use simulated services and do not create real accounts. Accessibility test details are in [`packages/ds/.storybook/a11y-status.md`](packages/ds/.storybook/a11y-status.md).
 
-Accessibility: `@storybook/addon-a11y` fails `npm test` on CSF violations (`parameters.a11y.test: 'error'`). See [`packages/ds/.storybook/a11y-status.md`](packages/ds/.storybook/a11y-status.md).
+## Project structure
 
-## Tokens
-
-For a small, targeted variable change, Codex can read the exact definitions from Figma MCP and merge only those entries into the existing raw export. This is only used when MCP provides all metadata required by the export schema; unrelated entries are preserved. For broad changes, full collection updates, or incomplete MCP data, use the development plugin for a complete export.
-
-Full exports use the development plugin in `packages/ds/figma/export-variables/`:
-
-1. In Figma: Plugins → Development → Import plugin from manifest… → `packages/ds/figma/export-variables/manifest.json`.
-2. Run **Export variables**. Save the download as `packages/ds/tokens/figma-variables.raw.json`.
-After either update path, run `npm run tokens:normalize` to rewrite primitives and semantics in `packages/ds/tokens/tokens.json` and the Dark mode of Semantic Colors in `packages/ds/tokens/tokens.dark.json`. Font, typography, and effect styles in `tokens.json` stay as they are.
-Then run `npm run build:tokens` to write `packages/ds/src/styles/generated/tokens.css` and `tokens.dark.css`.
-
-Dark mode is applied with `data-weaveui-theme="dark"` on `<html>` or a theme wrapper. Storybook has a Theme switch in the toolbar.
-
-The DS package exposes `@weaveui/ds/styles.css` for component tokens, fonts, and utilities without a global reset, `@weaveui/ds/preflight.css` for an optional Tailwind reset, and `@weaveui/ds/preset.css` for the complete Store defaults. Store uses the preset; consumers with their own reset or global theme can import only `styles.css`.
-
-Shared implementation instructions for coding agents (tokens, components, patterns, and testing) live in [`AGENTS.md`](AGENTS.md). `.cursor/rules/` is reserved for Cursor-specific guidance.
-
-## Layout
-
-| Path | Role |
+| Path | Purpose |
 | --- | --- |
-| `packages/ds/src/components/ui/` | DS components (Button, Field, FormAlert, Input, Link, …) |
-| `packages/ds/src/components/icon/` | Curated icon registry |
-| `packages/ds/src/foundations/` | Token specimens (color, type, space, …) |
-| `packages/ds/src/patterns/` | Form patterns matching Figma Patterns (Log in, Sign up, Forgot password, Check your email, Set a new password, Password updated) |
-| `apps/store/src/views/` | Store screens: Home, Login, Register, Forgot password, Reset password, Password updated, Expired link |
-| `apps/store/src/components/ui/` | Store chrome: Navigation, ProductCard, bag preview |
-| `packages/ds/figma/export-variables/` | Figma plugin that downloads every local variable |
-| `packages/ds/tokens/` | Token source and Figma variable export |
-| `packages/ds/src/styles/generated/` | Generated CSS from `npm run build:tokens` |
+| `apps/store/src/views/` | Storefront pages and flows |
+| `apps/store/src/patterns/` | Store-specific composed experiences |
+| `apps/store/src/components/` | Store-specific components and UI |
+| `apps/store/design.md` | Editorial direction for informational pages |
+| `packages/ds/src/components/` | Reusable design system components and icons |
+| `packages/ds/src/patterns/` | Shared form patterns |
+| `packages/ds/src/foundations/` | Design token specimens |
+| `packages/ds/tokens/` | Token sources and Figma variable export |
+| `packages/ds/figma/export-variables/` | Development plugin for exporting Figma variables |
+| `supabase/migrations/` | Database setup for saved demo checkout data |
 
-Each DS UI component has `.tsx`, `.stories.tsx`, and `.mdx`. Usage pages are the MDX files in Storybook.
+The design system package is private and not published to a registry. Its styles are available through the workspace exports `@weaveui/ds/styles.css`, `@weaveui/ds/preflight.css`, and `@weaveui/ds/preset.css`; the store uses the preset. Dark mode is applied with `data-weaveui-theme="dark"`.
 
 ## License
 
