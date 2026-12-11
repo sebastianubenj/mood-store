@@ -17,7 +17,7 @@ export const LOGIN_COPY = {
   emailInvalid: "Enter a valid email address.",
   passwordRequired: "Enter your password.",
   invalidCredentials: "Invalid email or password. Please try again.",
-  network: "Something went wrong. Please try again.",
+  network: "We couldn’t connect. Check your connection or try again later.",
   submit: "Log in",
   submitting: "Logging in…",
 } as const;

@@ -66,13 +66,13 @@ function PageTitle() {
   } else if (pathname.startsWith("/products/")) {
     title = PRODUCTS.find(product => `/products/${product.id}` === pathname)?.name;
   } else {
-    title = ({ "/order-confirmed": "Order confirmed", "/login": "Log in", "/register": "Create account", "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/password-updated": "Password updated", "/expired-link": "Expired link" } as Record<string, string>)[pathname];
+    title = ({ "/discover/behind-the-design": "Behind the design", "/about/our-philosophy": "Our philosophy", "/order-confirmed": "Order confirmed", "/login": "Log in", "/register": "Create account", "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/password-updated": "Password updated", "/expired-link": "Expired link" } as Record<string, string>)[pathname];
   }
   useEffect(() => { document.title = title ? `${title} | mood.` : "mood."; }, [title]);
   return null;
 }
 
-function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = false, showSavedAddresses = false, showPaymentMethods = false }: { showBag?: boolean; showCheckout?: boolean; showConfirmation?: boolean; showSavedAddresses?: boolean; showPaymentMethods?: boolean }) {
+function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = false, showSavedAddresses = false, showPaymentMethods = false, showPhilosophy = false, showBehindTheDesign = false }: { showBag?: boolean; showCheckout?: boolean; showConfirmation?: boolean; showSavedAddresses?: boolean; showPaymentMethods?: boolean; showPhilosophy?: boolean; showBehindTheDesign?: boolean }) {
   const { productId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,7 +86,7 @@ function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = 
   if (showConfirmation && !confirmedOrder) return <Navigate to="/" replace />;
   const product = productId ? PRODUCTS.find((item) => item.id === productId) : undefined;
   if (productId && !product) return <Navigate to="/" replace />;
-  return <Home product={product} showBag={showBag} showCheckout={showCheckout} showSavedAddresses={showSavedAddresses} showPaymentMethods={showPaymentMethods} onPaymentMethods={() => navigate("/payment-methods")} onSavedAddresses={() => navigate("/saved-addresses")} confirmedOrder={confirmedOrder ?? undefined} onConfirm={(order) => { clearBag(); navigate("/order-confirmed", { state: order, replace: true }); }} onContinueShopping={() => navigate("/")} onCheckout={() => navigate("/checkout")} onReview={() => navigate("/bag")} onSelectProduct={(id) => navigate(`/products/${id}`)} />;
+  return <Home product={product} showBehindTheDesign={showBehindTheDesign} showPhilosophy={showPhilosophy} showBag={showBag} showCheckout={showCheckout} showSavedAddresses={showSavedAddresses} showPaymentMethods={showPaymentMethods} onPaymentMethods={() => navigate("/payment-methods")} onSavedAddresses={() => navigate("/saved-addresses")} confirmedOrder={confirmedOrder ?? undefined} onConfirm={(order) => { clearBag(); navigate("/order-confirmed", { state: order, replace: true }); }} onContinueShopping={() => navigate("/")} onCheckout={() => navigate("/checkout")} onReview={() => navigate("/bag")} onSelectProduct={(id) => navigate(`/products/${id}`)} />;
 }
 
 function AuthLinkRedirect() {
@@ -264,6 +264,8 @@ export function App() {
         <Routes>
           <Route path="/" element={<StoreRoute />} />
           <Route path="/bag" element={<StoreRoute showBag />} />
+          <Route path="/about/our-philosophy" element={<StoreRoute showPhilosophy />} />
+          <Route path="/discover/behind-the-design" element={<StoreRoute showBehindTheDesign />} />
           <Route path="/checkout/*" element={<StoreRoute showCheckout />} />
           <Route path="/saved-addresses/*" element={<StoreRoute showSavedAddresses />} />
           <Route path="/payment-methods/*" element={<StoreRoute showPaymentMethods />} />

@@ -25,7 +25,16 @@ export const Desktop: Story = { args: { logoHref: "#home", logoLabel: "Home", se
   await waitFor(() => expect(within(document.body).getByRole("heading", { name: "Your bag is empty" })).toBeVisible());
   await userEvent.keyboard("{Escape}");
 }};
-export const DesktopOpen: Story = { args: { logoHref: "#home", logoLabel: "Home", searchLabel: "Search", clearSearchLabel: "Clear search", menuLabel: "Menu", closeLabel: "Close", backLabel: "Back" }, render: () => <Sample />, play: async ({ canvasElement }) => { await userEvent.hover(within(canvasElement).getByRole("link", { name: "Explore" })); } };
+export const DesktopOpen: Story = { args: { logoHref: "#home", logoLabel: "Home", searchLabel: "Search", clearSearchLabel: "Clear search", menuLabel: "Menu", closeLabel: "Close", backLabel: "Back" }, render: () => <Sample />, play: async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const bar = canvasElement.querySelector<HTMLElement>('[data-slot="navigation"]')!;
+  const closedBlur = getComputedStyle(bar).backdropFilter;
+  await expect(closedBlur).not.toBe("none");
+  await userEvent.hover(canvas.getByRole("link", { name: "Explore" }));
+  await expect(getComputedStyle(bar).backdropFilter).toBe(closedBlur);
+  await userEvent.keyboard("{Escape}");
+  await expect(getComputedStyle(bar).backdropFilter).toBe(closedBlur);
+} };
 export const Mobile: Story = { args: { logoHref: "#home", logoLabel: "Home", searchLabel: "Search", clearSearchLabel: "Clear search", menuLabel: "Menu", closeLabel: "Close", backLabel: "Back" }, globals: { viewport: { value: "mobile2", isRotated: false } }, render: () => <Sample /> };
 export const MobileOpen: Story = { args: { logoHref: "#home", logoLabel: "Home", searchLabel: "Search", clearSearchLabel: "Clear search", menuLabel: "Menu", closeLabel: "Close", backLabel: "Back" }, globals: { viewport: { value: "mobile2", isRotated: false } }, render: () => <Sample open /> };
 export const Empty: Story = { args: { appearance: "empty", logoHref: "#home", logoLabel: "Home" }, render: () => <Navigation appearance="empty" logoHref="#home" logoLabel="Home" /> };

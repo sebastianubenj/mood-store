@@ -4,7 +4,7 @@ import { expect, within } from "storybook/test";
 
 import { BagPreviewProductCard } from "./bag-preview-product-card";
 
-const productPhoto = "/product-card-tp7.png";
+const productPhoto = "/product-sp-12.png";
 
 function Frame({
   width,
@@ -30,9 +30,9 @@ const meta = {
     layout: "padded",
   },
   args: {
-    name: "TP-7 aluminum",
+    name: "SP-12 Aluminum",
     src: productPhoto,
-    alt: "Teenage Engineering TP-7 aluminum field recorder",
+    alt: "SP-12 aluminum speaker",
     quantity: "x2",
   },
   argTypes: {
@@ -81,7 +81,7 @@ export const Desktop: Story = {
     const canvas = within(canvasElement);
     const card = canvas.getByRole("article");
     const photo = canvas.getByRole("img", {
-      name: "Teenage Engineering TP-7 aluminum field recorder",
+      name: "SP-12 aluminum speaker",
     });
 
     await expect(card).toHaveAttribute("data-slot", "bag-preview-product-card");

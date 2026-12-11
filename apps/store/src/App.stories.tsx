@@ -572,23 +572,49 @@ export const AccountDataLoadFailure: Story = {
 
 export const GuestAddressSession: Story = {
   parameters: { route: "/saved-addresses" },
+  beforeEach: () => { sessionStorage.removeItem("weave-guest-addresses"); sessionStorage.removeItem("weave-guest-demo-cards"); },
   render: () => <RemountableApp />,
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement); const body = within(document.body);
-    await userEvent.click(await canvas.findByRole("button", { name: "Add new address" }));
-    await userEvent.type(canvas.getByLabelText("First name"), "Alex");
-    await userEvent.type(canvas.getByLabelText("Last name"), "Doe");
-    await userEvent.type(canvas.getByLabelText("Street address"), "789 Market Street");
-    await userEvent.type(canvas.getByLabelText("City"), "New York");
-    await userEvent.click(canvas.getByRole("combobox", { name: "State" }));
-    await userEvent.click(await body.findByRole("option", { name: "NY" }));
-    await userEvent.type(canvas.getByLabelText("ZIP code"), "10001");
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { name: "No saved addresses yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add new address" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save address" }));
+    await expect(canvas.getByText("Enter your first name.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Use test address" }));
+    await expect(canvas.queryByText("Enter your first name.")).not.toBeInTheDocument();
+    await expect(canvas.getByLabelText("First name")).toHaveValue("Alex");
+    await expect(canvas.getByRole("combobox", { name: "State" })).toHaveTextContent("NY");
+    await userEvent.clear(canvas.getByLabelText("Address name"));
     await userEvent.type(canvas.getByLabelText("Address name"), "Studio");
     await userEvent.click(canvas.getByRole("button", { name: "Save address" }));
     await expect(await canvas.findByRole("heading", { name: "Studio" })).toBeVisible();
     await waitFor(() => expect(sessionStorage.getItem("weave-guest-addresses")).toContain("Studio"));
     await userEvent.click(canvas.getByRole("button", { name: "Reload app" }));
     await expect(await canvas.findByRole("heading", { name: "Studio" })).toBeVisible();
+  },
+};
+
+export const GuestCheckoutStartsEmpty: Story = {
+  parameters: { route: "/checkout" },
+  beforeEach: () => {
+    sessionStorage.removeItem("weave-guest-addresses");
+    sessionStorage.removeItem("weave-guest-demo-cards");
+    localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify([{ productId: "sp-16", quantity: 1 }]));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/Guest details are saved for this tab only\./)).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "No saved addresses yet" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "No saved payment methods yet" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add new address" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Use test address" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save and use address" }));
+    await expect(await canvas.findByText("123 Example Street, Apt 4B")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Add new card" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Use test card" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Save and use card" }));
+    await expect(await canvas.findByText("Visa ····4242")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeEnabled();
   },
 };
 
@@ -843,7 +869,7 @@ export const CheckoutTestCard: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: "Change payment method" }));
     await userEvent.click(canvas.getByRole("button", { name: "Add new card" }));
     await expect(canvas.getByText("Testing this demo?")).toBeVisible();
-    await expect(canvas.getByText("Use test card details to explore the payment flow.")).toBeVisible();
+    await expect(canvas.getByText("Use fictional card details only. No payment will be processed.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Save and use card" }));
     await expect(canvas.getByText("Enter your card number.")).toBeVisible();
     const setDefault = canvas.getByRole("checkbox", { name: "Set as default payment method" });
@@ -1158,5 +1184,26 @@ export const AddedPaymentUsesSavedBillingAddress: Story = {
     await expect(payment.getByText("123 Main Street, Apt 4B")).toBeVisible();
     const shipping = within(canvas.getByRole("heading", { name: "Shipping address" }).closest("section")!);
     await expect(shipping.getByText("456 Main Street, Apt 8C")).toBeVisible();
+  },
+};
+
+export const OurPhilosophyRoute: Story = {
+  parameters: { route: "/about/our-philosophy" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Made for the moments that move you." })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Explore products" })).toHaveAttribute("href", "/#products");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Our philosophy" })).toHaveAttribute("href", "/about/our-philosophy");
+  },
+};
+
+export const BehindTheDesignRoute: Story = {
+  parameters: { route: "/discover/behind-the-design" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Designed to bring ideas to life." })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Read our philosophy" })).toHaveAttribute("href", "/about/our-philosophy");
+    await userEvent.hover(canvas.getByRole("link", { name: "Discover" }));
+    await expect(await within(document.body).findByRole("link", { name: "Behind the design" })).toHaveAttribute("href", "/discover/behind-the-design");
   },
 };

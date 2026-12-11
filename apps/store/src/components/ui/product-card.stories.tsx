@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 
 import { ProductCard } from "./product-card";
 
-const productPhoto = "/product-card-tp7.png";
+const productPhoto = "/product-sp-12.png";
 
 const meta = {
   title: "Components/ProductCard",
@@ -13,10 +13,10 @@ const meta = {
     layout: "padded",
   },
   args: {
-    name: "TP-7 aluminum",
-    price: "$1499",
+    name: "SP-12 Aluminum",
+    price: "$399",
     src: productPhoto,
-    alt: "Teenage Engineering TP-7 aluminum field recorder",
+    alt: "SP-12 aluminum speaker",
     actionLabel: "Add",
   },
   argTypes: {

@@ -10,7 +10,7 @@ export function PaymentCardFields({ className = "gap-(--primitives-spacing-4)" }
   const [brand, setBrand] = useState<CreditCardType | null>(null);
   const [testCardVersion, setTestCardVersion] = useState(0);
   return <div className={`flex w-full flex-col ${className}`}>
-    <div className="flex w-full"><InlineFeedback role="note" type="info" title="Testing this demo?" className="w-full md:max-w-[20.0625rem] p-(--primitives-spacing-2)" description={<><span className="block">Use test card details to explore the payment flow.</span><Button type="button" size="xs" className="mt-(--primitives-spacing-1)" onClick={() => { clear(["cardholder", "card-number", "expiration", "security"]); setBrand(identifyCard("4242424242424242")); setTestCardVersion(version => version + 1); }}>Use test card</Button></>} /></div>
+    <div className="flex w-full"><InlineFeedback role="note" type="info" title="Testing this demo?" className="w-full md:max-w-[20.0625rem] p-(--primitives-spacing-2)" description={<><span className="block">Use fictional card details only. No payment will be processed.</span><Button type="button" size="xs" className="mt-(--primitives-spacing-1)" onClick={() => { clear(["cardholder", "card-number", "expiration", "security"]); setBrand(identifyCard("4242424242424242")); setTestCardVersion(version => version + 1); }}>Use test card</Button></>} /></div>
     <div key={testCardVersion} className="grid gap-(--primitives-spacing-4) md:grid-cols-2">
       <TextField id="cardholder" label="Cardholder name" placeholder="Enter the name on card" autoComplete="cc-name" defaultValue={testCardVersion ? "Alex Doe" : undefined} />
       <CardNumberField brand={brand} onBrandChange={setBrand} defaultValue={testCardVersion ? "4242 4242 4242 4242" : undefined} />

@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/store-image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Icon } from "@weaveui/ds";
 import type { HomeProduct } from "@/lib/catalog";
@@ -90,7 +91,7 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
               const clone = position === 0 || position === slideCount + 1;
               return (
               <div key={position} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={clone || slide !== index} className="flex size-full shrink-0 snap-start items-center justify-center">
-                {images[index] ? <img src={images[index].src} alt={images[index].alt} draggable={false} className="size-full object-contain" /> : <Icon name="image" aria-label="Product image coming soon" size="58.4%" className="[color:var(--semantics-colors-border-default)]" />}
+                {images[index] ? <StoreImage src={images[index].src} alt={images[index].alt} draggable={false} className="size-full object-contain" /> : <Icon name="image" aria-label="Product image coming soon" size="58.4%" className="[color:var(--semantics-colors-border-default)]" />}
               </div>
               );
             })}

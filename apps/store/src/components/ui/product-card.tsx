@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/store-image";
 import * as React from "react";
 
 import { cn } from "@weaveui/ds";
@@ -97,7 +98,7 @@ export function ProductCard({
         className={productCardMediaClassName}
         style={{ aspectRatio: MEDIA_ASPECT[layout] }}
       >
-        {href ? <a href={href} aria-label={`View ${name}`} className="absolute inset-0"><img src={src} alt="" style={IMAGE_BOX[layout]} /></a> : <img src={src} alt={alt} style={IMAGE_BOX[layout]} />}
+        {href ? <a href={href} aria-label={`View ${name}`} className="absolute inset-0"><StoreImage src={src} alt="" style={IMAGE_BOX[layout]} /></a> : <StoreImage src={src} alt={alt} style={IMAGE_BOX[layout]} />}
       </div>
       <div className="flex w-full items-center justify-between gap-(--primitives-spacing-2)">
         <div className="flex min-w-0 flex-1 flex-col items-start gap-(--primitives-spacing-1)">

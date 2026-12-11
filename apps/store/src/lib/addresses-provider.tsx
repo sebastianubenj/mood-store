@@ -3,13 +3,7 @@ import { AddressesContext, type Address } from "./addresses-context";
 import { changeAddress, loadAddresses, type AddressSnapshot } from "./account-data";
 import { useAccountCollection } from "./use-account-collection";
 
-const guestInitial: AddressSnapshot = {
-  addresses: [
-    { id: "home", name: "Home", first: "John", last: "Doe", street: "123 Main Street", line2: "Apt 4B", city: "New York", state: "NY", zip: "10001" },
-    { id: "work", name: "Work", first: "John", last: "Doe", street: "456 Main Street", line2: "Apt 8C", city: "New York", state: "NY", zip: "10001" },
-  ],
-  defaultAddressId: "home",
-};
+const guestInitial: AddressSnapshot = { addresses: [], defaultAddressId: null };
 function isGuestSnapshot(value: unknown): value is AddressSnapshot {
   if (!value || typeof value !== "object") return false;
   const snapshot = value as Partial<AddressSnapshot>;

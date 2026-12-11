@@ -2,11 +2,11 @@ import type { Address } from "../addresses-context";
 import type { BillingAddress, PaymentCard } from "../payment-methods-context";
 import type { AddressSnapshot, CardSnapshot } from "../account-data";
 
-const seededAddresses: AddressSnapshot = { addresses: [
+export const seededAddresses: AddressSnapshot = { addresses: [
   { id: "home", name: "Home", first: "John", last: "Doe", street: "123 Main Street", line2: "Apt 4B", city: "New York", state: "NY", zip: "10001" },
   { id: "work", name: "Work", first: "John", last: "Doe", street: "456 Main Street", line2: "Apt 8C", city: "New York", state: "NY", zip: "10001" },
 ], defaultAddressId: "home" };
-const seededCards: CardSnapshot = { cards: [
+export const seededCards: CardSnapshot = { cards: [
   { id: "visa", brand: "Visa", type: "visa", last4: "4242", billingAddress: { street: "456 Main Street", line2: "Apt 8C", city: "New York", state: "NY", zip: "10001" } },
   { id: "mastercard", brand: "Mastercard", type: "mastercard", last4: "3737", billingAddress: { street: "123 Main Street", line2: "Apt 4B", city: "New York", state: "NY", zip: "10001" } },
 ], defaultCardId: "visa" };

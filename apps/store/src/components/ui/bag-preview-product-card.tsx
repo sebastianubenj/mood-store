@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/store-image";
 import * as React from "react";
 
 import { cn } from "@weaveui/ds";
@@ -68,7 +69,7 @@ export function BagPreviewProductCard({
           sizes.thumb,
         )}
       >
-        <img
+        <StoreImage
           src={src}
           alt={alt}
           className="absolute inset-0 size-full object-contain"

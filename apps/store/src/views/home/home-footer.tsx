@@ -22,7 +22,7 @@ export function HomeFooter() {
                 <ul className="m-0 mt-(--primitives-spacing-3) flex list-none flex-col items-start gap-(--primitives-spacing-2) p-0">
                   {section.links.map((label) => (
                     <li key={label}>
-                      <Link href="#" onClick={(event) => event.preventDefault()} className="inline-block py-(--primitives-spacing-out-of-scale-0-5) font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-md-font-size) leading-(--semantics-typography-body-body-md-lh-normal) tracking-(--semantics-typography-body-body-md-tracking-tight) no-underline hover:underline [color:var(--semantics-colors-foreground-default)]">{label}</Link>
+                      <Link href={label === "Our philosophy" ? "/about/our-philosophy" : "#"} onClick={label === "Our philosophy" ? undefined : (event) => event.preventDefault()} className="inline-block py-(--primitives-spacing-out-of-scale-0-5) font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-md-font-size) leading-(--semantics-typography-body-body-md-lh-normal) tracking-(--semantics-typography-body-body-md-tracking-tight) no-underline [color:var(--semantics-colors-foreground-default)] [@media(hover:hover)]:hover:[color:var(--semantics-colors-interaction-navigation-link-hover)]">{label}</Link>
                     </li>
                   ))}
                 </ul>

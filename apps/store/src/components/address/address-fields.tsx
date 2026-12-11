@@ -1,5 +1,5 @@
-import type { ChangeEvent } from "react";
-import { Field, Input, Select, SelectContent, SelectItem } from "@weaveui/ds";
+import { Fragment, useState, type ChangeEvent } from "react";
+import { Button, Field, InlineFeedback, Input, Select, SelectContent, SelectItem } from "@weaveui/ds";
 import type { Address } from "@/lib/addresses-context";
 import { useFormValidation } from "@/components/form-validation-context";
 
@@ -32,13 +32,20 @@ function StateField({ id, defaultValue }: { id: string; defaultValue?: string })
 }
 
 export function AddressFields({ prefix, values, contact = false, firstId, lastId }: { prefix: string; values?: Pick<Address, "street" | "line2" | "city" | "state" | "zip"> & Partial<Pick<Address, "first" | "last" | "name">>; contact?: boolean; firstId?: string; lastId?: string }) {
+  const { clear } = useFormValidation();
+  const [exampleVersion, setExampleVersion] = useState(0);
+  const example = { first: "Alex", last: "Doe", street: "123 Example Street", line2: "Apt 4B", city: "New York", state: "NY", zip: "10001", name: "Home" };
+  const displayed = exampleVersion ? example : values;
   return <>
-    {contact && <><AddressInput id={firstId ?? `${prefix}-first`} label="First name" placeholder="Enter your first name" autoComplete="given-name" defaultValue={values?.first} /><AddressInput id={lastId ?? `${prefix}-last`} label="Last name" placeholder="Enter your last name" autoComplete="family-name" defaultValue={values?.last} /></>}
-    <AddressInput id={`${prefix}-street`} label="Street address" placeholder="Enter your street address" autoComplete="address-line1" defaultValue={values?.street} />
-    <AddressInput id={`${prefix}-line2`} label="Address line 2" placeholder="e.g. Apt 4B" autoComplete="address-line2" optional defaultValue={values?.line2} />
-    <AddressInput id={`${prefix}-city`} label="City" placeholder="Enter your city" autoComplete="address-level2" defaultValue={values?.city} />
-    <StateField id={`${prefix}-state`} defaultValue={values?.state} />
-    <AddressInput id={`${prefix}-zip`} label="ZIP code" placeholder="Enter your ZIP code" autoComplete="postal-code" zip defaultValue={values?.zip} />
-    {contact && <AddressInput id={`${prefix}-name`} label="Address name" placeholder="e.g. Home, Work" defaultValue={values?.name} />}
+    {contact && !values && <div className="md:col-span-2"><InlineFeedback role="note" type="info" title="Testing this demo?" className="w-full md:max-w-[20.0625rem] p-(--primitives-spacing-2)" description={<><span className="block">Fill the form with a test address.</span><Button type="button" size="xs" className="mt-(--primitives-spacing-1)" onClick={() => { clear([firstId ?? `${prefix}-first`, lastId ?? `${prefix}-last`, ...["street", "line2", "city", "state", "zip", "name"].map(field => `${prefix}-${field}`)]); setExampleVersion(version => version + 1); }}>Use test address</Button></>} /></div>}
+    <Fragment key={exampleVersion}>
+    {contact && <><AddressInput id={firstId ?? `${prefix}-first`} label="First name" placeholder="Enter your first name" autoComplete="given-name" defaultValue={displayed?.first} /><AddressInput id={lastId ?? `${prefix}-last`} label="Last name" placeholder="Enter your last name" autoComplete="family-name" defaultValue={displayed?.last} /></>}
+    <AddressInput id={`${prefix}-street`} label="Street address" placeholder="Enter your street address" autoComplete="address-line1" defaultValue={displayed?.street} />
+    <AddressInput id={`${prefix}-line2`} label="Address line 2" placeholder="e.g. Apt 4B" autoComplete="address-line2" optional defaultValue={displayed?.line2} />
+    <AddressInput id={`${prefix}-city`} label="City" placeholder="Enter your city" autoComplete="address-level2" defaultValue={displayed?.city} />
+    <StateField id={`${prefix}-state`} defaultValue={displayed?.state} />
+    <AddressInput id={`${prefix}-zip`} label="ZIP code" placeholder="Enter your ZIP code" autoComplete="postal-code" zip defaultValue={displayed?.zip} />
+    {contact && <AddressInput id={`${prefix}-name`} label="Address name" placeholder="e.g. Home, Work" defaultValue={displayed?.name} />}
+    </Fragment>
   </>;
 }

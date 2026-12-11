@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/store-image";
 import { Button, Icon, PageHeader, iconBox16 } from "@weaveui/ds";
 
 export interface ConfirmedOrder {
@@ -21,14 +22,14 @@ export function OrderConfirmed({ order, onContinue }: { order: ConfirmedOrder; o
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   return <div className="mx-auto w-full max-w-(--semantics-layout-desktop-content-max-width-658) px-(--semantics-layout-mobile-grid-margin) pb-(--primitives-spacing-32) md:px-0">
     <div className="flex flex-col items-center pt-(--primitives-spacing-4) pb-(--primitives-spacing-6)">
-      <div className="relative size-(--primitives-spacing-out-of-scale-30) overflow-hidden"><img src="/order-confirmed.png" alt="" className="absolute top-[-9.49%] left-[-9.49%] size-[118.98%] max-w-none" /></div>
+      <div className="relative size-(--primitives-spacing-out-of-scale-30) overflow-hidden"><StoreImage src="/order-confirmed.png" alt="" className="absolute top-[-9.49%] left-[-9.49%] size-[118.98%] max-w-none" /></div>
       <PageHeader title="Order confirmed!" titleAs="h1" description="Your demo order is ready. No payment was made or confirmation email sent." className="items-center pt-(--primitives-spacing-8) text-center md:pt-(--primitives-spacing-8) md:[&_[data-slot=title]]:[font-weight:var(--semantics-typography-heading-font-weight)] md:[&_[data-slot=title]]:text-(length:--semantics-typography-heading-heading-xl-font-size) md:[&_[data-slot=title]]:leading-(--semantics-typography-heading-heading-xl-lh-tight) md:[&_[data-slot=title]]:tracking-(--semantics-typography-heading-heading-xl-tracking-tight)" />
       <p className={`${label} m-0 mt-(--primitives-spacing-4)`}>Demo order #{order.id}</p>
     </div>
     <section aria-labelledby="order-summary-heading">
       <div className="flex items-center justify-between pb-(--primitives-spacing-4)"><h2 id="order-summary-heading" className={heading}>Order summary</h2><span className={heading}>{count} {count === 1 ? "item" : "items"}</span></div>
       <ul className="m-0 flex list-none flex-col gap-(--primitives-spacing-4) p-0">{items.map(item => <li key={item.id} className="flex items-center gap-(--primitives-spacing-2)">
-        <img src={item.src} alt="" className="size-(--primitives-spacing-12) shrink-0 object-contain [background-color:var(--semantics-colors-background-subtle)] md:size-(--primitives-spacing-16)" />
+        <StoreImage src={item.src} alt="" className="size-(--primitives-spacing-12) shrink-0 object-contain [background-color:var(--semantics-colors-background-subtle)] md:size-(--primitives-spacing-16)" />
         <div className="min-w-0 flex-1"><p className={`${label} m-0`}>{item.name}</p><div className="flex justify-between gap-(--primitives-spacing-2)"><span className={body}>x{item.quantity}</span><span className={label}>{money(item.priceCents * item.quantity)}</span></div></div>
       </li>)}</ul>
       <div className={`mt-(--primitives-spacing-8) pt-(--primitives-spacing-6) ${divider} ${label}`}><div className="flex justify-between"><span>Subtotal</span><span>{money(total)}</span></div><div className="mt-(--primitives-spacing-2) flex justify-between"><span>Shipping</span><span>Free</span></div></div>

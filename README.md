@@ -31,7 +31,7 @@ For account-bound shipping addresses and demo cards, apply `supabase/migrations/
 
 Registration and password recovery check compromised passwords on submission using the [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#PwnedPasswords). Only a five-character SHA-1 prefix is sent, with response padding; the password and full hash stay in the browser. An unavailable check blocks submission and allows retry. This client check complements the backend policy.
 
-The demo bag persists product IDs and quantities in this browser. Catalog search results, the cart page, and checkout are pending design. Storybook's authentication flows use a simulated Supabase client and password checker, so interaction tests do not create real accounts or call either service.
+The demo bag persists product IDs and quantities in this browser, independent of the signed-in account; it does not sync across devices. Guest addresses and demo cards stay in the current tab and are not transferred to an account on sign-in. Checkout and order confirmation are simulated: no payment is processed, email sent, or order stored in a database. The confirmation remains in browser history while that entry is available. Storybook's authentication flows use a simulated Supabase client and password checker, so interaction tests do not create real accounts or call either service.
 
 ```bash
 npm run storybook:store

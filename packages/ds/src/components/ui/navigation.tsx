@@ -55,9 +55,9 @@ const iconButtonClassName = `box-border inline-flex shrink-0 items-center justif
   md:h-(--primitives-spacing-8) md:w-auto md:px-(--primitives-spacing-1)
   ${focusRing}`;
 
-const closedBarGlassClassName = `[background-color:var(--semantics-colors-background-primary-op60)]
-  [-webkit-backdrop-filter:blur(var(--semantics-glass-navigation-frost-css))]
+const barFrostClassName = `[-webkit-backdrop-filter:blur(var(--semantics-glass-navigation-frost-css))]
   [backdrop-filter:blur(var(--semantics-glass-navigation-frost-css))]`;
+const closedBarGlassClassName = `[background-color:var(--semantics-colors-background-primary-op60)] ${barFrostClassName}`;
 
 const chevronClassName = `absolute top-0 left-[calc(100%-var(--primitives-spacing-1)+var(--primitives-spacing-out-of-scale-1-5))]
   box-border inline-flex h-(--primitives-spacing-8) w-(--primitives-spacing-3) items-center justify-center
@@ -1870,10 +1870,11 @@ function NavigationProduct({
          [transition-property:background-color] duration-(--semantics-motion-duration-320) ${ease}
          motion-reduce:transition-none
          px-(--primitives-spacing-2) py-(--primitives-spacing-out-of-scale-1-5)
-         md:px-(--primitives-spacing-6)`,
+         md:px-(--primitives-spacing-6)
+         ${barFrostClassName}`,
         menuChromeOpen
           ? `[background-color:var(--semantics-colors-background-default)]`
-          : closedBarGlassClassName,
+          : `[background-color:var(--semantics-colors-background-primary-op60)]`,
         className,
       )}
       {...props}

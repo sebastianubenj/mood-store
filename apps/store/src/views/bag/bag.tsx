@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/store-image";
 import { Button, Link } from "@weaveui/ds";
 import { changeBagQuantity, removeFromBag, useBagEntries } from "@/lib/bag";
 import { PRODUCTS } from "@/lib/catalog";
@@ -26,7 +27,7 @@ export function Bag({ onCheckout }: { onCheckout?: () => void }) {
       ) : <>
         <ul className="m-0 flex list-none flex-col gap-(--primitives-spacing-4) p-0">
           {items.map(({ product, quantity }) => <li key={product.id} className="flex items-center gap-(--primitives-spacing-4)">
-            <img src={product.src} alt={product.alt} className="size-[3.625rem] shrink-0 object-contain md:size-(--primitives-spacing-24) [background-color:var(--semantics-colors-background-subtle)]" />
+            <StoreImage src={product.src} alt={product.alt} className="size-[3.625rem] shrink-0 object-contain md:size-(--primitives-spacing-24) [background-color:var(--semantics-colors-background-subtle)]" />
             <div className="min-w-0 flex-1">
               <div className={`${productLabel} flex items-start justify-between gap-(--primitives-spacing-2)`}><span>{product.name}</span><span className="shrink-0">{money(product.priceCents * quantity)}</span></div>
               <div className="mt-(--primitives-spacing-2) flex items-center justify-between">

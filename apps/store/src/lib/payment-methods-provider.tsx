@@ -3,13 +3,7 @@ import { PaymentMethodsContext, type BillingAddress, type PaymentCard } from "./
 import { changeCard, loadCards, type CardSnapshot } from "./account-data";
 import { useAccountCollection } from "./use-account-collection";
 
-const guestInitial: CardSnapshot = {
-  cards: [
-    { id: "visa", brand: "Visa", last4: "4242", type: "visa", billingAddress: { street: "456 Main Street", line2: "Apt 8C", city: "New York", state: "NY", zip: "10001" } },
-    { id: "mastercard", brand: "Mastercard", last4: "3737", type: "mastercard", billingAddress: { street: "123 Main Street", line2: "Apt 4B", city: "New York", state: "NY", zip: "10001" } },
-  ],
-  defaultCardId: "visa",
-};
+const guestInitial: CardSnapshot = { cards: [], defaultCardId: null };
 function isGuestSnapshot(value: unknown): value is CardSnapshot {
   if (!value || typeof value !== "object") return false;
   const snapshot = value as Partial<CardSnapshot>;

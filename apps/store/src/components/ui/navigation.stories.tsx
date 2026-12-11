@@ -86,9 +86,9 @@ function SampleMenu() {
 const sampleBagItems: NavigationBagItem[] = Array.from(
   { length: 13 },
   () => ({
-    name: "TP-7 aluminum",
-    src: "/product-card-tp7.png",
-    alt: "Teenage Engineering TP-7 aluminum field recorder",
+    name: "SP-12 Aluminum",
+    src: "/product-sp-12.png",
+    alt: "SP-12 aluminum speaker",
   }),
 );
 

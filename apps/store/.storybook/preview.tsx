@@ -3,6 +3,7 @@ import "./preview.css";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { MINIMAL_VIEWPORTS } from "storybook/viewport";
 import { sb } from "storybook/test";
+import { seededAddresses, seededCards } from "../src/lib/__mocks__/account-data";
 import { badgeContrastConfig } from "../../../packages/ds/.storybook/badge-contrast";
 
 sb.mock(import("../src/lib/supabase.ts"));
@@ -17,8 +18,8 @@ const withTheme: Decorator = (Story, context) => {
 
 const preview: Preview = {
   beforeEach: () => {
-    sessionStorage.removeItem("weave-guest-addresses");
-    sessionStorage.removeItem("weave-guest-demo-cards");
+    sessionStorage.setItem("weave-guest-addresses", JSON.stringify(seededAddresses));
+    sessionStorage.setItem("weave-guest-demo-cards", JSON.stringify(seededCards));
   },
   decorators: [withTheme],
   globalTypes: {

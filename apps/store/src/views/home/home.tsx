@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/store-image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, FormAlert, PageHeader } from "@weaveui/ds";
@@ -20,6 +21,8 @@ import { Bag } from "@/views/bag/bag";
 import { Checkout } from "@/views/checkout/checkout";
 import { OrderConfirmed, type ConfirmedOrder } from "@/views/order-confirmed/order-confirmed";
 import { PaymentMethods } from "@/views/payment-methods/payment-methods";
+import { BehindTheDesign } from "@/views/behind-the-design/behind-the-design";
+import { OurPhilosophy } from "@/views/our-philosophy/our-philosophy";
 import { SavedAddresses } from "@/views/saved-addresses/saved-addresses";
 
 interface ProductGroup {
@@ -81,8 +84,8 @@ function MenuContent({
   const links = menu.links?.map((label) => (
     <NavigationMenuLink
       key={label}
-      href="#"
-      onClick={(event) => event.preventDefault()}
+      href={label === "Our philosophy" ? "/about/our-philosophy" : label === "Behind the design" ? "/discover/behind-the-design" : "#"}
+      onClick={label === "Our philosophy" || label === "Behind the design" ? undefined : (event) => event.preventDefault()}
     >
       {label}
     </NavigationMenuLink>
@@ -156,6 +159,8 @@ function ProductLinks({
 
 export interface HomeProps {
   onReview?: () => void;
+  showBehindTheDesign?: boolean;
+  showPhilosophy?: boolean;
   showBag?: boolean;
   showCheckout?: boolean;
   onCheckout?: () => void;
@@ -170,7 +175,7 @@ export interface HomeProps {
   onSelectProduct?: (id: string) => void;
 }
 
-export function Home({ onReview, product, onSelectProduct, showBag = false, showCheckout = false, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
+export function Home({ showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
   const { loggedIn, logOut, error } = useAuth();
   const bagItems = useBag();
   const bagUnitCount = useBagUnitCount();
@@ -220,7 +225,7 @@ export function Home({ onReview, product, onSelectProduct, showBag = false, show
                     event.preventDefault();
                     selectProduct(product.id);
                   }} className="relative flex w-full items-center gap-(--primitives-spacing-2) no-underline [color:var(--semantics-colors-foreground-default)] hover:[background-color:var(--semantics-colors-interaction-secondary-hover)] outline-none after:pointer-events-none after:absolute after:hidden after:content-[''] after:[inset:calc(-1*(var(--primitives-spacing-out-of-scale-0-75)+var(--primitives-ring-focus-width-ring-2)))] after:[border:var(--primitives-ring-focus-width-ring-2)_solid_var(--semantics-colors-border-highlight)] after:[border-radius:var(--primitives-radius-rounded-sm)] focus-visible:after:block">
-                    <img src={product.src} alt="" className="size-(--primitives-spacing-12) shrink-0 object-contain [background-color:var(--semantics-colors-background-subtle)]" />
+                    <StoreImage src={product.src} alt="" className="size-(--primitives-spacing-12) shrink-0 object-contain [background-color:var(--semantics-colors-background-subtle)]" />
                     <span className="font-sans [font-weight:var(--semantics-typography-label-font-weight)] text-(length:--semantics-typography-label-label-lg-font-size) leading-(--semantics-typography-button-button-lg-lh-snug) tracking-(--semantics-typography-label-label-lg-tracking-0-125)">{product.name}</span>
                   </a>
                 </li>
@@ -231,7 +236,7 @@ export function Home({ onReview, product, onSelectProduct, showBag = false, show
           <section aria-live="polite" className="mt-(--primitives-spacing-4) flex w-full flex-col items-center gap-(--primitives-spacing-8) text-center">
             <div className="flex w-full flex-col items-center">
               <div className="relative size-(--primitives-spacing-out-of-scale-30) overflow-hidden">
-                <img src="/search-empty.png" alt="" className="absolute top-[-9.49%] left-[-9.49%] size-[118.98%] max-w-none" />
+                <StoreImage src="/search-empty.png" alt="" className="absolute top-[-9.49%] left-[-9.49%] size-[118.98%] max-w-none" />
               </div>
               <PageHeader title="No results found" titleAs="h2" description={`We couldn't find any products matching "${search.trim()}".`} className="pt-(--primitives-spacing-8) md:pt-(--primitives-spacing-8) md:[&_[data-slot=title]]:[font-weight:var(--semantics-typography-heading-font-weight)] md:[&_[data-slot=title]]:text-(length:--semantics-typography-heading-heading-xl-font-size) md:[&_[data-slot=title]]:leading-(--semantics-typography-heading-heading-xl-lh-tight) md:[&_[data-slot=title]]:tracking-(--semantics-typography-heading-heading-xl-tracking-tight) [&_[data-slot=description]]:text-(length:--semantics-typography-body-body-md-font-size) [&_[data-slot=description]]:leading-(--semantics-typography-body-body-md-lh-normal) [&_[data-slot=description]]:tracking-(--semantics-typography-body-body-md-tracking-tight) [&_[data-slot=description]]:[color:var(--semantics-colors-foreground-subtle-on-subtlest)] md:[&_[data-slot=description]]:text-(length:--semantics-typography-body-body-lg-font-size) md:[&_[data-slot=description]]:leading-(--semantics-typography-body-body-lg-lh-normal) md:[&_[data-slot=description]]:tracking-(--semantics-typography-body-body-lg-tracking-tight)" />
               <p className="m-0 mt-(--primitives-spacing-4) font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-md-font-size) leading-(--semantics-typography-body-body-md-lh-normal) tracking-(--semantics-typography-body-body-md-tracking-tight) md:text-(length:--semantics-typography-body-body-lg-font-size) md:leading-(--semantics-typography-body-body-lg-lh-normal) md:tracking-(--semantics-typography-body-body-lg-tracking-tight)">Try a different search term.</p>
@@ -291,7 +296,7 @@ export function Home({ onReview, product, onSelectProduct, showBag = false, show
             {error}
           </FormAlert>
         ) : null}
-        {confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
+        {showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
       </main>
       <HomeFooter />
     </>

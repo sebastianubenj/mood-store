@@ -26,7 +26,7 @@ export const REGISTER_COPY = {
   leakedUnavailable: "We couldn’t check this password right now. Please try again.",
   confirmRequired: "Confirm your password.",
   confirmMismatch: "Passwords don’t match.",
-  network: "Something went wrong. Please try again.",
+  network: "We couldn’t connect. Check your connection or try again later.",
   submit: "Create account",
   submitting: "Creating account…",
 } as const;
