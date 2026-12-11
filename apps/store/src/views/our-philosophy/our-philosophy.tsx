@@ -23,7 +23,7 @@ export function OurPhilosophy() {
         <span className={eyebrow}>OUR PHILOSOPHY</span>
         <p className={sectionHeading}>Creative technology for creative minds.</p>
       </div>
-      <img src="/our-philosophy-studio.webp" alt="An SP-16 sampler on a sunlit studio table" className="aspect-3/2 w-full object-cover" />
+      <img src="/our-philosophy-sp16.webp" alt="A woman exploring sounds on an SP-16 sampler" className="aspect-3/2 w-full object-cover" />
     </div>
     <section aria-labelledby="principles-heading" className="py-(--primitives-spacing-12) md:py-(--primitives-spacing-20)">
       <div className="grid gap-(--primitives-spacing-6) md:grid-cols-2 md:gap-(--primitives-spacing-12)">

@@ -37,12 +37,23 @@ mood. is minimal, warm and product-led. Give the message and imagery room to bre
 - Borrowing another brand's phrases, visuals or claims. References can inform the tone, but mood. should retain its own voice.
 - Imagined product capabilities, support commitments, contact channels or policies presented as facts.
 
+## Button hierarchy
+
+- Use the design system `Button` with `variant="primary"` for the main action that advances or completes a flow, such as “Send message” or “Continue to checkout”.
+- Use `variant="outline"` for secondary actions in the store, including alternatives or optional follow-up actions such as “Cancel”, “Back” and “Try again”. The design system also exposes a filled `secondary` variant; for mood. store secondary actions, use `outline`.
+- Choose hierarchy based on the action’s role in the flow, not solely on the number of buttons. For example, “Try again” remains secondary after a demo is complete even when it is the only button.
+- Preserve the component’s focus, hover, disabled and loading states, and use a Link for navigation destinations.
+
 ## Editorial photography
 
 Use references for visual direction, not as assets to reproduce. Photography should feature mood. products and retain their recognizable shape, controls, materials and proportions. Review generated images against the product source before using them; treat them as editorial imagery, not as a source for product specifications.
 
 - Favor considered compositions with room around the subject, close details and a clear focal point. Use soft natural or studio light, visible textures and restrained colors; introduce color when it supports the scene.
-- Show a human presence when it helps explain scale, interaction or the creative moment. It can be as subtle as a hand operating a control.
+- Show people in a believable creative moment: holding, playing or adjusting a product naturally. The person can be partially or fully visible when that adds context; hands alone are not a requirement. Keep posture, hand placement and product scale credible.
+- Reflect mood.’s multicultural audience across the imagery through varied people, features, hairstyles and personal styles. Give each scene its own considered wardrobe and setting instead of repeating the same look; no single background or style defines the brand.
+- Prioritize an authentic moment of someone using the product in context over arranging a perfect product showcase. A natural gesture, partial view or an imperfectly centered product is welcome when it supports the story. Keep the interaction understandable and the product recognizable, with enough room for the image to adapt to smaller screens.
+- Let the product's identity guide the image: preserve its silhouette, materials, color accents, screen, controls and their relative positions. Review small details and anatomy in generated imagery; avoid portraying invented controls or capabilities as real.
+- A more conceptual, technology-focused setting can use minimal architectural forms, carefully directed light and tactile materials while still feeling human. Vary settings and compositions between pages rather than repeating the same studio scene. Use accent colors when they suit a specific image; the blue furniture in Creative workflows is an example, not a required brand color.
 - Keep the number of images deliberate: one lead image and up to one or two supporting images when the content benefits. Do not add images simply to fill space.
 - Compose and check both wide and narrow screens. On mobile, a tighter crop can work if the product and meaningful action remain visible; use a separate composition when a crop loses essential details.
 - Use the store's existing radius tokens when an editorial image needs rounded corners. The Behind the design lead image uses the same rounded treatment as the earlier editorial container.

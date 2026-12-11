@@ -128,9 +128,7 @@ export const Footer: Story = {
   play: async ({ canvasElement }) => {
     const footer = within(canvasElement).getByRole("contentinfo");
     const link = within(footer).getByRole("link", { name: "Getting started" });
-    const location = window.location.href;
-    await userEvent.click(link);
-    await expect(window.location.href).toBe(location);
+    await expect(link).toHaveAttribute("href", "/learn/getting-started");
     await expect(within(footer).getByText("© 2026 mood. All rights reserved.")).toBeVisible();
   },
 };

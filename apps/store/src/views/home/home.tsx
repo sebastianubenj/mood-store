@@ -1,3 +1,11 @@
+import { ContactUs } from "@/views/contact-us/contact-us";
+import { Warranty } from "@/views/warranty/warranty";
+import { ReturnsRefunds } from "@/views/returns-refunds/returns-refunds";
+import { ShippingDelivery } from "@/views/shipping-delivery/shipping-delivery";
+import { ProductSetup } from "@/views/product-setup/product-setup";
+import { OurStory } from "@/views/our-story/our-story";
+import { Faqs } from "@/views/faqs/faqs";
+import { CareMaintenance } from "@/views/care-maintenance/care-maintenance";
 import { StoreImage } from "@/components/store-image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -21,6 +29,8 @@ import { Bag } from "@/views/bag/bag";
 import { Checkout } from "@/views/checkout/checkout";
 import { OrderConfirmed, type ConfirmedOrder } from "@/views/order-confirmed/order-confirmed";
 import { PaymentMethods } from "@/views/payment-methods/payment-methods";
+import { GettingStarted } from "@/views/getting-started/getting-started";
+import { CreativeWorkflows } from "@/views/creative-workflows/creative-workflows";
 import { BehindTheDesign } from "@/views/behind-the-design/behind-the-design";
 import { OurPhilosophy } from "@/views/our-philosophy/our-philosophy";
 import { SavedAddresses } from "@/views/saved-addresses/saved-addresses";
@@ -84,8 +94,8 @@ function MenuContent({
   const links = menu.links?.map((label) => (
     <NavigationMenuLink
       key={label}
-      href={label === "Our philosophy" ? "/about/our-philosophy" : label === "Behind the design" ? "/discover/behind-the-design" : "#"}
-      onClick={label === "Our philosophy" || label === "Behind the design" ? undefined : (event) => event.preventDefault()}
+      href={label === "Contact us" ? "/support/contact-us" : label === "Warranty" ? "/support/warranty" : label === "Returns & refunds" ? "/support/returns-refunds" : label === "Shipping & delivery" ? "/support/shipping-delivery" : label === "Product setup" ? "/learn/product-setup" : label === "Our story" ? "/about/our-story" : label === "Our philosophy" ? "/about/our-philosophy" : label === "Behind the design" ? "/discover/behind-the-design" : label === "Creative workflows" ? "/discover/creative-workflows" : label === "Getting started" ? "/learn/getting-started" : label === "Care & maintenance" ? "/learn/care-maintenance" : label === "FAQs" ? "/support/faqs" : "#"}
+      onClick={label === "Contact us" || label === "Warranty" || label === "Returns & refunds" || label === "Shipping & delivery" || label === "Product setup" || label === "Our story" || label === "Our philosophy" || label === "Behind the design" || label === "Creative workflows" || label === "Getting started" || label === "Care & maintenance" || label === "FAQs" ? undefined : (event) => event.preventDefault()}
     >
       {label}
     </NavigationMenuLink>
@@ -159,6 +169,16 @@ function ProductLinks({
 
 export interface HomeProps {
   onReview?: () => void;
+  showContactUs?: boolean;
+  showWarranty?: boolean;
+  showReturnsRefunds?: boolean;
+  showShippingDelivery?: boolean;
+  showProductSetup?: boolean;
+  showOurStory?: boolean;
+  showFaqs?: boolean;
+  showCareMaintenance?: boolean;
+  showGettingStarted?: boolean;
+  showCreativeWorkflows?: boolean;
   showBehindTheDesign?: boolean;
   showPhilosophy?: boolean;
   showBag?: boolean;
@@ -175,7 +195,7 @@ export interface HomeProps {
   onSelectProduct?: (id: string) => void;
 }
 
-export function Home({ showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
+export function Home({ showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
   const { loggedIn, logOut, error } = useAuth();
   const bagItems = useBag();
   const bagUnitCount = useBagUnitCount();
@@ -296,7 +316,7 @@ export function Home({ showBehindTheDesign = false, showPhilosophy = false, onRe
             {error}
           </FormAlert>
         ) : null}
-        {showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
+        {showContactUs ? <ContactUs /> : showWarranty ? <Warranty /> : showReturnsRefunds ? <ReturnsRefunds /> : showShippingDelivery ? <ShippingDelivery /> : showProductSetup ? <ProductSetup /> : showOurStory ? <OurStory /> : showFaqs ? <Faqs /> : showCareMaintenance ? <CareMaintenance /> : showGettingStarted ? <GettingStarted /> : showCreativeWorkflows ? <CreativeWorkflows /> : showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
       </main>
       <HomeFooter />
     </>

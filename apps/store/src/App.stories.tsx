@@ -1207,3 +1207,142 @@ export const BehindTheDesignRoute: Story = {
     await expect(await within(document.body).findByRole("link", { name: "Behind the design" })).toHaveAttribute("href", "/discover/behind-the-design");
   },
 };
+
+export const CreativeWorkflowsRoute: Story = {
+  parameters: { route: "/discover/creative-workflows" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Follow the sound." })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Explore products" })).toHaveAttribute("href", "/#products");
+    await userEvent.hover(canvas.getByRole("link", { name: "Discover" }));
+    await expect(await within(document.body).findByRole("link", { name: "Creative workflows" })).toHaveAttribute("href", "/discover/creative-workflows");
+  },
+};
+
+export const GettingStartedRoute: Story = {
+  parameters: { route: "/learn/getting-started" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Getting started." })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Discover creative workflows" })).toHaveAttribute("href", "/discover/creative-workflows");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/learn/getting-started");
+    await userEvent.hover(canvas.getByRole("link", { name: "Learn" }));
+    await waitFor(() => {
+      const links = within(document.body).getAllByRole("link", { name: "Getting started" });
+      expect(links.length).toBeGreaterThanOrEqual(2);
+      for (const link of links) expect(link).toHaveAttribute("href", "/learn/getting-started");
+    });
+  },
+};
+
+export const CareMaintenanceRoute: Story = {
+  parameters: { route: "/learn/care-maintenance" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Care & maintenance." })).toBeVisible();
+    const tip = canvas.getByRole("button", { name: "Cleaning your product" });
+    await expect(tip).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(tip);
+    await expect(tip).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(canvas.getByText(/Turn the device off/)).toBeVisible());
+    await userEvent.click(tip);
+    await expect(tip).toHaveAttribute("aria-expanded", "false");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Care & maintenance" })).toHaveAttribute("href", "/learn/care-maintenance");
+  },
+};
+
+export const FaqsRoute: Story = {
+  parameters: { route: "/support/faqs" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Frequently asked questions." })).toBeVisible();
+    const question = canvas.getByRole("button", { name: "How should I care for my product?" });
+    await expect(question).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(question);
+    await expect(question).toHaveAttribute("aria-expanded", "true");
+    const panel = document.getElementById(question.getAttribute("aria-controls")!)!;
+    await expect(within(panel).getByRole("link", { name: "Care & maintenance" })).toHaveAttribute("href", "/learn/care-maintenance");
+    await userEvent.click(question);
+    await expect(question).toHaveAttribute("aria-expanded", "false");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "FAQs" })).toHaveAttribute("href", "/support/faqs");
+  },
+};
+
+export const OurStoryRoute: Story = {
+  parameters: { route: "/about/our-story" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Our story." })).toBeVisible();
+    await expect(canvas.getByText("2022", { selector: "span" })).toBeVisible();
+    await expect(within(canvas.getByRole("main")).getByRole("link", { name: "Our philosophy" })).toHaveAttribute("href", "/about/our-philosophy");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Our story" })).toHaveAttribute("href", "/about/our-story");
+  },
+};
+
+export const ProductSetupRoute: Story = {
+  parameters: { route: "/learn/product-setup" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Product setup." })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Get connected." })).toBeVisible();
+    await expect(within(canvas.getByRole("main")).getByRole("link", { name: "Care & maintenance" })).toHaveAttribute("href", "/learn/care-maintenance");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Product setup" })).toHaveAttribute("href", "/learn/product-setup");
+  },
+};
+
+export const ShippingDeliveryRoute: Story = {
+  parameters: { route: "/support/shipping-delivery" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Shipping & delivery." })).toBeVisible();
+    await expect(canvas.getByText(/Orders and deliveries are simulated/)).toBeVisible();
+    await expect(canvas.getByText(/Standard shipping is free on all orders/)).toBeVisible();
+    await expect(within(canvas.getByRole("main")).getByRole("link", { name: "Frequently asked questions" })).toHaveAttribute("href", "/support/faqs");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Shipping & delivery" })).toHaveAttribute("href", "/support/shipping-delivery");
+  },
+};
+
+export const ReturnsRefundsRoute: Story = {
+  parameters: { route: "/support/returns-refunds" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Returns & refunds." })).toBeVisible();
+    await expect(canvas.getByText(/No payments, returns or refunds are processed/)).toBeVisible();
+    await expect(canvas.getByText(/14 calendar days/)).toBeVisible();
+    await expect(within(canvas.getByRole("main")).getByRole("link", { name: "Frequently asked questions" })).toHaveAttribute("href", "/support/faqs");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Returns & refunds" })).toHaveAttribute("href", "/support/returns-refunds");
+  },
+};
+
+export const WarrantyRoute: Story = {
+  parameters: { route: "/support/warranty" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Warranty." })).toBeVisible();
+    await expect(canvas.getByText(/warranty requests cannot be submitted/)).toBeVisible();
+    await expect(canvas.getByText(/one year from the original purchase date/)).toBeVisible();
+    await expect(within(canvas.getByRole("main")).getByRole("link", { name: "Frequently asked questions" })).toHaveAttribute("href", "/support/faqs");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Warranty" })).toHaveAttribute("href", "/support/warranty");
+  },
+};
+
+export const ContactUsRoute: Story = {
+  parameters: { route: "/support/contact-us" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Contact us." })).toBeVisible();
+    await expect(canvas.getByText("This form is a demo. Messages are not sent or stored.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(canvas.getByText("Enter your name.")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Alex");
+    await userEvent.type(canvas.getByRole("textbox", { name: "Email" }), "alex@example.com");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Topic" }));
+    await userEvent.click(await within(document.body).findByRole("option", { name: "Products" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Message" }), "A sample question.");
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(await canvas.findByText("Your message was not sent or stored. This form is part of the mood demo.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
+    await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/support/contact-us");
+  },
+};

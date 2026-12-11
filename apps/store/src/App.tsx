@@ -66,13 +66,13 @@ function PageTitle() {
   } else if (pathname.startsWith("/products/")) {
     title = PRODUCTS.find(product => `/products/${product.id}` === pathname)?.name;
   } else {
-    title = ({ "/discover/behind-the-design": "Behind the design", "/about/our-philosophy": "Our philosophy", "/order-confirmed": "Order confirmed", "/login": "Log in", "/register": "Create account", "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/password-updated": "Password updated", "/expired-link": "Expired link" } as Record<string, string>)[pathname];
+    title = ({ "/support/contact-us": "Contact us", "/support/warranty": "Warranty", "/support/returns-refunds": "Returns & refunds", "/support/shipping-delivery": "Shipping & delivery", "/learn/product-setup": "Product setup", "/about/our-story": "Our story", "/support/faqs": "FAQs", "/learn/care-maintenance": "Care & maintenance", "/learn/getting-started": "Getting started", "/discover/creative-workflows": "Creative workflows", "/discover/behind-the-design": "Behind the design", "/about/our-philosophy": "Our philosophy", "/order-confirmed": "Order confirmed", "/login": "Log in", "/register": "Create account", "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/password-updated": "Password updated", "/expired-link": "Expired link" } as Record<string, string>)[pathname];
   }
   useEffect(() => { document.title = title ? `${title} | mood.` : "mood."; }, [title]);
   return null;
 }
 
-function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = false, showSavedAddresses = false, showPaymentMethods = false, showPhilosophy = false, showBehindTheDesign = false }: { showBag?: boolean; showCheckout?: boolean; showConfirmation?: boolean; showSavedAddresses?: boolean; showPaymentMethods?: boolean; showPhilosophy?: boolean; showBehindTheDesign?: boolean }) {
+function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = false, showSavedAddresses = false, showPaymentMethods = false, showPhilosophy = false, showBehindTheDesign = false, showCreativeWorkflows = false, showGettingStarted = false, showCareMaintenance = false, showFaqs = false, showOurStory = false, showProductSetup = false, showShippingDelivery = false, showReturnsRefunds = false, showWarranty = false, showContactUs = false }: { showBag?: boolean; showCheckout?: boolean; showConfirmation?: boolean; showSavedAddresses?: boolean; showPaymentMethods?: boolean; showPhilosophy?: boolean; showBehindTheDesign?: boolean; showCreativeWorkflows?: boolean; showGettingStarted?: boolean; showCareMaintenance?: boolean; showFaqs?: boolean; showOurStory?: boolean; showProductSetup?: boolean; showShippingDelivery?: boolean; showReturnsRefunds?: boolean; showWarranty?: boolean; showContactUs?: boolean }) {
   const { productId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,7 +86,7 @@ function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = 
   if (showConfirmation && !confirmedOrder) return <Navigate to="/" replace />;
   const product = productId ? PRODUCTS.find((item) => item.id === productId) : undefined;
   if (productId && !product) return <Navigate to="/" replace />;
-  return <Home product={product} showBehindTheDesign={showBehindTheDesign} showPhilosophy={showPhilosophy} showBag={showBag} showCheckout={showCheckout} showSavedAddresses={showSavedAddresses} showPaymentMethods={showPaymentMethods} onPaymentMethods={() => navigate("/payment-methods")} onSavedAddresses={() => navigate("/saved-addresses")} confirmedOrder={confirmedOrder ?? undefined} onConfirm={(order) => { clearBag(); navigate("/order-confirmed", { state: order, replace: true }); }} onContinueShopping={() => navigate("/")} onCheckout={() => navigate("/checkout")} onReview={() => navigate("/bag")} onSelectProduct={(id) => navigate(`/products/${id}`)} />;
+  return <Home product={product} showContactUs={showContactUs} showWarranty={showWarranty} showReturnsRefunds={showReturnsRefunds} showShippingDelivery={showShippingDelivery} showProductSetup={showProductSetup} showOurStory={showOurStory} showFaqs={showFaqs} showCareMaintenance={showCareMaintenance} showGettingStarted={showGettingStarted} showCreativeWorkflows={showCreativeWorkflows} showBehindTheDesign={showBehindTheDesign} showPhilosophy={showPhilosophy} showBag={showBag} showCheckout={showCheckout} showSavedAddresses={showSavedAddresses} showPaymentMethods={showPaymentMethods} onPaymentMethods={() => navigate("/payment-methods")} onSavedAddresses={() => navigate("/saved-addresses")} confirmedOrder={confirmedOrder ?? undefined} onConfirm={(order) => { clearBag(); navigate("/order-confirmed", { state: order, replace: true }); }} onContinueShopping={() => navigate("/")} onCheckout={() => navigate("/checkout")} onReview={() => navigate("/bag")} onSelectProduct={(id) => navigate(`/products/${id}`)} />;
 }
 
 function AuthLinkRedirect() {
@@ -266,6 +266,16 @@ export function App() {
           <Route path="/bag" element={<StoreRoute showBag />} />
           <Route path="/about/our-philosophy" element={<StoreRoute showPhilosophy />} />
           <Route path="/discover/behind-the-design" element={<StoreRoute showBehindTheDesign />} />
+          <Route path="/discover/creative-workflows" element={<StoreRoute showCreativeWorkflows />} />
+          <Route path="/support/contact-us" element={<StoreRoute showContactUs />} />
+          <Route path="/support/warranty" element={<StoreRoute showWarranty />} />
+          <Route path="/support/returns-refunds" element={<StoreRoute showReturnsRefunds />} />
+          <Route path="/support/shipping-delivery" element={<StoreRoute showShippingDelivery />} />
+          <Route path="/learn/product-setup" element={<StoreRoute showProductSetup />} />
+          <Route path="/about/our-story" element={<StoreRoute showOurStory />} />
+          <Route path="/support/faqs" element={<StoreRoute showFaqs />} />
+          <Route path="/learn/care-maintenance" element={<StoreRoute showCareMaintenance />} />
+          <Route path="/learn/getting-started" element={<StoreRoute showGettingStarted />} />
           <Route path="/checkout/*" element={<StoreRoute showCheckout />} />
           <Route path="/saved-addresses/*" element={<StoreRoute showSavedAddresses />} />
           <Route path="/payment-methods/*" element={<StoreRoute showPaymentMethods />} />

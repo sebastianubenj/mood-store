@@ -5,6 +5,25 @@
 @source "./**/*.{ts,tsx}";
 
 @layer base {
+  .info-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--semantics-motion-duration-240) var(--semantics-motion-easing-standard);
+  }
+
+  .info-accordion-panel[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .info-accordion-panel { transition: none; }
+  }
+
+  ::selection {
+    background-color: var(--semantics-colors-background-primary);
+    color: var(--semantics-colors-foreground-primary);
+  }
+
   html {
     scrollbar-gutter: stable;
   }
@@ -29,4 +48,8 @@
     border-radius: var(--primitives-radius-rounded-full);
     background-color: var(--semantics-colors-interaction-scrollbar-thumb);
   }
+}
+
+@layer base {
+  [style*="--accordion-indicator-scale"]::after { transform: scaleY(var(--accordion-indicator-scale)); }
 }
