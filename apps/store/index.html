@@ -5,6 +5,21 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // The first catalog image is only visible on the home route. AVIF-capable
+      // browsers can discover it before the application finishes loading.
+      if (window.location.pathname === "/") {
+        const preload = document.createElement("link");
+        preload.rel = "preload";
+        preload.as = "image";
+        preload.type = "image/avif";
+        preload.setAttribute("imagesrcset", "/product-sp-16-800.avif 800w, /product-sp-16.avif 1380w");
+        preload.setAttribute("imagesizes", "(max-width: 767px) calc(100vw - 32px), 100vw");
+        preload.fetchPriority = "high";
+        document.head.append(preload);
+      }
+    </script>
+    <meta name="description" content="Explore mood., creative audio technology made for making, listening and discovering your sound." />
     <title>mood.</title>
   </head>
   <body>

@@ -12,7 +12,7 @@ export function HomeFooter() {
       <div className="w-full max-w-(--semantics-layout-desktop-content-max-width) border-t-(length:--primitives-stroke-width-stroke-0-75) [border-color:var(--semantics-colors-border-default)] pt-(--primitives-spacing-8)">
         <div className="mx-auto w-full max-w-(--semantics-layout-desktop-content-max-width-1062)">
           <div className="flex flex-col gap-(--primitives-spacing-4)">
-            <img src="/mood-imagotipo.svg" alt="mood." className="self-start" />
+            <img src="/mood-imagotipo.svg" alt="mood." width={67.2349} height={39.7102} className="self-start" />
             <p className="m-0 font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-lg-font-size) leading-(--semantics-typography-body-body-lg-lh-normal) tracking-(--semantics-typography-body-body-lg-tracking-tight) [color:var(--semantics-colors-foreground-subtle)]">Creative technology for creative minds.</p>
           </div>
           <nav aria-label="Footer" className="mt-(--primitives-spacing-8) flex flex-wrap justify-between gap-y-(--primitives-spacing-8)">

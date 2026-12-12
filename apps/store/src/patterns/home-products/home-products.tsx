@@ -34,7 +34,7 @@ export function HomeProducts({ onAction }: HomeProductsProps) {
         <div
           className="grid w-full grid-cols-1 gap-(--primitives-spacing-6) md:grid-cols-4 md:gap-x-(--semantics-layout-desktop-grid-gutter) md:gap-y-(--primitives-spacing-10)"
         >
-          {PRODUCTS.map((product) => (
+          {PRODUCTS.map((product, index) => (
             <ProductCard
               key={product.id}
               id={`product-${product.id}`}
@@ -49,6 +49,8 @@ export function HomeProducts({ onAction }: HomeProductsProps) {
               href={`/products/${product.id}`}
               price={product.price}
               src={product.src}
+              imageLoading={index === 0 ? "eager" : "lazy"}
+              imagePriority={index === 0 ? "high" : undefined}
               alt={product.alt}
               onAction={
                 onAction
