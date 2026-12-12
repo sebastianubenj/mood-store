@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 export const Desktop: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const track = canvas.getByRole("region", { name: "SP-12 Aluminum images" }).firstElementChild as HTMLElement;
+    const track = (await canvas.findByRole("region", { name: "SP-12 Aluminum images" })).firstElementChild as HTMLElement;
     await expect(canvas.getByRole("heading", { name: "SP-12 Aluminum" })).toBeVisible();
     await expect(canvas.getByText("$399")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Next image" }));
@@ -33,7 +33,7 @@ export const Desktop: Story = {
 export const LoopForward: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const track = canvas.getByRole("group", { name: "Product images" });
+    const track = await canvas.findByRole("group", { name: "Product images" });
     await userEvent.click(canvas.getByRole("button", { name: "Show image 4" }));
     await waitFor(() => expect(track.scrollLeft).toBeCloseTo(track.clientWidth * 4, 0));
     await userEvent.click(canvas.getByRole("button", { name: "Next image" }));
@@ -46,10 +46,10 @@ export const LoopForward: Story = {
 export const RapidNavigation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const next = canvas.getByRole("button", { name: "Next image" });
+    const next = await canvas.findByRole("button", { name: "Next image" });
     await userEvent.dblClick(next);
     await waitFor(() => expect(canvas.getByRole("button", { name: "Show image 3" })).toHaveAttribute("aria-current", "true"));
-    const track = canvas.getByRole("group", { name: "Product images" });
+    const track = await canvas.findByRole("group", { name: "Product images" });
     await waitFor(() => expect(track.scrollLeft).toBeCloseTo(track.clientWidth * 3, 0));
   },
 };
@@ -58,7 +58,7 @@ export const Mobile: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Show image 3" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Show image 3" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "Show image 3" })).toHaveAttribute("aria-current", "true"));
   },
 };
@@ -67,7 +67,7 @@ export const MobileSwipe: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const track = canvas.getByRole("group", { name: "Product images" });
+    const track = await canvas.findByRole("group", { name: "Product images" });
     const initial = track.scrollLeft;
     const touch = (clientX: number) => new Touch({ identifier: 1, target: track, clientX, clientY: 200 });
     fireEvent.touchStart(track, { touches: [touch(250)] });

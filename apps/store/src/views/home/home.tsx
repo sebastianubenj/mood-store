@@ -1,13 +1,5 @@
-import { ContactUs } from "@/views/contact-us/contact-us";
-import { Warranty } from "@/views/warranty/warranty";
-import { ReturnsRefunds } from "@/views/returns-refunds/returns-refunds";
-import { ShippingDelivery } from "@/views/shipping-delivery/shipping-delivery";
-import { ProductSetup } from "@/views/product-setup/product-setup";
-import { OurStory } from "@/views/our-story/our-story";
-import { Faqs } from "@/views/faqs/faqs";
-import { CareMaintenance } from "@/views/care-maintenance/care-maintenance";
 import { StoreImage } from "@/components/store-image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, FormAlert, PageHeader } from "@weaveui/ds";
 import {
@@ -21,19 +13,29 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { addProductToBag, useBag, useBagUnitCount } from "@/lib/bag";
 import { PRODUCTS, type HomeProduct } from "@/lib/catalog";
-import { ProductDetailContent } from "@/patterns/product-detail-content/product-detail-content";
 import { HomeProducts } from "@/patterns/home-products/home-products";
 import { NavigationBagLoaded } from "@/components/ui/navigation-bag-loaded";
 import { HomeFooter } from "./home-footer";
-import { Bag } from "@/views/bag/bag";
-import { Checkout } from "@/views/checkout/checkout";
-import { OrderConfirmed, type ConfirmedOrder } from "@/views/order-confirmed/order-confirmed";
-import { PaymentMethods } from "@/views/payment-methods/payment-methods";
-import { GettingStarted } from "@/views/getting-started/getting-started";
-import { CreativeWorkflows } from "@/views/creative-workflows/creative-workflows";
-import { BehindTheDesign } from "@/views/behind-the-design/behind-the-design";
-import { OurPhilosophy } from "@/views/our-philosophy/our-philosophy";
-import { SavedAddresses } from "@/views/saved-addresses/saved-addresses";
+import type { ConfirmedOrder } from "@/views/order-confirmed/order-confirmed";
+
+const ContactUs = lazy(() => import("@/views/contact-us/contact-us").then(({ ContactUs }) => ({ default: ContactUs })));
+const Warranty = lazy(() => import("@/views/warranty/warranty").then(({ Warranty }) => ({ default: Warranty })));
+const ReturnsRefunds = lazy(() => import("@/views/returns-refunds/returns-refunds").then(({ ReturnsRefunds }) => ({ default: ReturnsRefunds })));
+const ShippingDelivery = lazy(() => import("@/views/shipping-delivery/shipping-delivery").then(({ ShippingDelivery }) => ({ default: ShippingDelivery })));
+const ProductSetup = lazy(() => import("@/views/product-setup/product-setup").then(({ ProductSetup }) => ({ default: ProductSetup })));
+const OurStory = lazy(() => import("@/views/our-story/our-story").then(({ OurStory }) => ({ default: OurStory })));
+const Faqs = lazy(() => import("@/views/faqs/faqs").then(({ Faqs }) => ({ default: Faqs })));
+const CareMaintenance = lazy(() => import("@/views/care-maintenance/care-maintenance").then(({ CareMaintenance }) => ({ default: CareMaintenance })));
+const ProductDetailContent = lazy(() => import("@/patterns/product-detail-content/product-detail-content").then(({ ProductDetailContent }) => ({ default: ProductDetailContent })));
+const Bag = lazy(() => import("@/views/bag/bag").then(({ Bag }) => ({ default: Bag })));
+const Checkout = lazy(() => import("@/views/checkout/checkout").then(({ Checkout }) => ({ default: Checkout })));
+const PaymentMethods = lazy(() => import("@/views/payment-methods/payment-methods").then(({ PaymentMethods }) => ({ default: PaymentMethods })));
+const GettingStarted = lazy(() => import("@/views/getting-started/getting-started").then(({ GettingStarted }) => ({ default: GettingStarted })));
+const CreativeWorkflows = lazy(() => import("@/views/creative-workflows/creative-workflows").then(({ CreativeWorkflows }) => ({ default: CreativeWorkflows })));
+const BehindTheDesign = lazy(() => import("@/views/behind-the-design/behind-the-design").then(({ BehindTheDesign }) => ({ default: BehindTheDesign })));
+const OurPhilosophy = lazy(() => import("@/views/our-philosophy/our-philosophy").then(({ OurPhilosophy }) => ({ default: OurPhilosophy })));
+const SavedAddresses = lazy(() => import("@/views/saved-addresses/saved-addresses").then(({ SavedAddresses }) => ({ default: SavedAddresses })));
+const OrderConfirmed = lazy(() => import("@/views/order-confirmed/order-confirmed").then(({ OrderConfirmed }) => ({ default: OrderConfirmed })));
 
 interface ProductGroup {
   heading: string;
@@ -316,7 +318,9 @@ export function Home({ showContactUs = false, showWarranty = false, showReturnsR
             {error}
           </FormAlert>
         ) : null}
+        <Suspense fallback={<div role="status" className="mx-auto w-full max-w-(--semantics-layout-desktop-content-max-width-1062) px-(--semantics-layout-mobile-grid-margin) py-(--primitives-spacing-12) md:px-(--primitives-spacing-8)">Loading…</div>}>
         {showContactUs ? <ContactUs /> : showWarranty ? <Warranty /> : showReturnsRefunds ? <ReturnsRefunds /> : showShippingDelivery ? <ShippingDelivery /> : showProductSetup ? <ProductSetup /> : showOurStory ? <OurStory /> : showFaqs ? <Faqs /> : showCareMaintenance ? <CareMaintenance /> : showGettingStarted ? <GettingStarted /> : showCreativeWorkflows ? <CreativeWorkflows /> : showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
+        </Suspense>
       </main>
       <HomeFooter />
     </>

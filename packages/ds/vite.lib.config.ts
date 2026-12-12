@@ -30,6 +30,11 @@ export default defineConfig({
     },
     rollupOptions: {
       external: (id) => externalPackages.some((name) => id === name || id.startsWith(`${name}/`)),
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: path.resolve(import.meta.dirname, "src"),
+        entryFileNames: "[name].js",
+      },
     },
   },
 });
