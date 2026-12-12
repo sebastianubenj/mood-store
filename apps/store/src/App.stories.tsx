@@ -1335,6 +1335,7 @@ export const ContactUsRoute: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
     await expect(canvas.getByText("Enter your name.")).toBeVisible();
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Alex");
+    await expect(canvas.queryByText("Enter your name.")).not.toBeInTheDocument();
     await userEvent.type(canvas.getByRole("textbox", { name: "Email" }), "alex@example.com");
     await userEvent.click(canvas.getByRole("combobox", { name: "Topic" }));
     await userEvent.click(await within(document.body).findByRole("option", { name: "Products" }));
