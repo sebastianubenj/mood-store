@@ -11,14 +11,17 @@ export interface ProductDetailContentProps {
 export function ProductDetailContent({ product, onAdd }: ProductDetailContentProps) {
   const [slide, setSlide] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
-  const targetPosition = useRef(1);
+  const targetPosition = useRef(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const touching = useRef(false);
   const images = [{ src: product.src, alt: product.alt }, ...(product.images ?? [])];
   const slideCount = Math.max(4, images.length);
   useLayoutEffect(() => {
     const track = trackRef.current;
-    if (track) track.scrollTo({ left: track.clientWidth, behavior: "instant" });
+    if (track) {
+      targetPosition.current = slideCount;
+      track.scrollTo({ left: slideCount * track.clientWidth, behavior: "instant" });
+    }
   }, [slideCount]);
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
@@ -27,20 +30,21 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
     const track = trackRef.current;
     if (!track) return;
     clearTimeout(settleTimer.current);
-    if (position > slideCount + 1 || position < 0) {
-      const shift = position > slideCount + 1 ? -slideCount : slideCount;
-      track.scrollTo({ left: track.scrollLeft + shift * track.clientWidth, behavior: "instant" });
-      position += shift;
+    if (position >= slideCount * 3 || position < 0) {
+      normalizePosition(track);
+      position = targetPosition.current + (position < 0 ? -1 : 1);
     }
     targetPosition.current = position;
     track.scrollTo({ left: position * track.clientWidth });
   }
 
   function goToSlide(index: number) {
-    const current = (targetPosition.current - 1 + slideCount) % slideCount;
-    const position = current === slideCount - 1 && index === 0
-      ? slideCount + 1
-      : current === 0 && index === slideCount - 1 ? 0 : index + 1;
+    const currentPosition = targetPosition.current;
+    const current = ((currentPosition % slideCount) + slideCount) % slideCount;
+    let delta = index - current;
+    if (delta > slideCount / 2) delta -= slideCount;
+    if (delta < -slideCount / 2) delta += slideCount;
+    const position = currentPosition + delta;
     scrollToPosition(position);
   }
   const move = (offset: number) => scrollToPosition(targetPosition.current + offset);
@@ -48,11 +52,11 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
   function normalizePosition(track: HTMLDivElement) {
     if (!track.clientWidth) return;
     const position = Math.round(track.scrollLeft / track.clientWidth);
-    if ((position !== 0 && position !== slideCount + 1) || Math.abs(track.scrollLeft - position * track.clientWidth) > 2) {
+    if ((position >= slideCount && position < slideCount * 2) || Math.abs(track.scrollLeft - position * track.clientWidth) > 2) {
       targetPosition.current = position;
       return;
     }
-    const normalized = position === 0 ? slideCount : 1;
+    const normalized = slideCount + ((position % slideCount) + slideCount) % slideCount;
     targetPosition.current = normalized;
     // The cloned slide is identical; jump without letting smooth scrolling or snap animate it.
     const snap = track.style.scrollSnapType;
@@ -68,7 +72,7 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
   function syncScroll(track: HTMLDivElement) {
     if (!track.clientWidth) return;
     const position = Math.round(track.scrollLeft / track.clientWidth);
-    setSlide((position - 1 + slideCount) % slideCount);
+    setSlide(((position % slideCount) + slideCount) % slideCount);
     clearTimeout(settleTimer.current);
     if (touching.current) return;
     settleTimer.current = setTimeout(() => normalizePosition(track), 150);
@@ -78,9 +82,8 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
     <div className="flex justify-center px-(--semantics-layout-mobile-grid-margin) md:px-(--primitives-spacing-8)">
       <div className="flex w-full max-w-(--semantics-layout-desktop-content-max-width-1062) flex-col gap-(--primitives-spacing-4) pt-(--primitives-spacing-4) pb-(--primitives-spacing-32) md:flex-row md:gap-(--primitives-spacing-6)">
         <section aria-label={`${product.name} images`} aria-roledescription="carousel" className="relative aspect-square w-full overflow-hidden [background-color:var(--semantics-colors-background-subtle)] md:w-0 md:flex-1">
-          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onTouchStart={(event) => {
+          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onTouchStart={() => {
             clearTimeout(settleTimer.current);
-            normalizePosition(event.currentTarget);
             touching.current = true;
           }} onTouchEnd={(event) => {
             touching.current = false;
@@ -89,11 +92,11 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
             touching.current = false;
             syncScroll(event.currentTarget);
           }} onScroll={(event) => syncScroll(event.currentTarget)} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
-            {Array.from({ length: slideCount + 2 }, (_, position) => {
-              const index = (position - 1 + slideCount) % slideCount;
-              const clone = position === 0 || position === slideCount + 1;
+            {Array.from({ length: slideCount * 3 }, (_, position) => {
+              const index = position % slideCount;
+              const clone = position < slideCount || position >= slideCount * 2;
               return (
-              <div key={position} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={clone || slide !== index} className="flex size-full shrink-0 snap-start items-center justify-center">
+              <div key={position} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={clone || slide !== index} className="flex size-full shrink-0 snap-start snap-always items-center justify-center">
                 {images[index] ? <StoreImage src={images[index].src} alt={images[index].alt} draggable={false} className="size-full object-contain" /> : <Icon name="image" aria-label="Product image coming soon" size="58.4%" className="[color:var(--semantics-colors-border-default)]" />}
               </div>
               );
