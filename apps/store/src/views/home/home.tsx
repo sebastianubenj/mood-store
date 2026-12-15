@@ -91,15 +91,23 @@ const menus: HomeMenu[] = [
 function MenuContent({
   menu,
   onSelect,
+  onNavigate,
 }: {
   menu: HomeMenu;
   onSelect: (id: string) => void;
+  onNavigate?: (path: string) => void;
 }) {
   const links = menu.links?.map((label) => (
     <NavigationMenuLink
       key={label}
       href={label === "Contact us" ? "/support/contact-us" : label === "Warranty" ? "/support/warranty" : label === "Returns & refunds" ? "/support/returns-refunds" : label === "Shipping & delivery" ? "/support/shipping-delivery" : label === "Product setup" ? "/learn/product-setup" : label === "Our story" ? "/about/our-story" : label === "Our philosophy" ? "/about/our-philosophy" : label === "Behind the design" ? "/discover/behind-the-design" : label === "Creative workflows" ? "/discover/creative-workflows" : label === "Getting started" ? "/learn/getting-started" : label === "Care & maintenance" ? "/learn/care-maintenance" : label === "FAQs" ? "/support/faqs" : "#"}
-      onClick={label === "Contact us" || label === "Warranty" || label === "Returns & refunds" || label === "Shipping & delivery" || label === "Product setup" || label === "Our story" || label === "Our philosophy" || label === "Behind the design" || label === "Creative workflows" || label === "Getting started" || label === "Care & maintenance" || label === "FAQs" ? undefined : (event) => event.preventDefault()}
+      onClick={(event) => {
+        const href = event.currentTarget.getAttribute("href");
+        if (!href || href === "#") { event.preventDefault(); return; }
+        if (!onNavigate || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        onNavigate(href);
+      }}
     >
       {label}
     </NavigationMenuLink>
@@ -172,6 +180,7 @@ function ProductLinks({
 }
 
 export interface HomeProps {
+  onNavigate?: (path: string) => void;
   pageLoading?: boolean;
   onReview?: () => void;
   showContactUs?: boolean;
@@ -203,7 +212,7 @@ export interface HomeProps {
   onSelectProduct?: (id: string) => void;
 }
 
-export function Home({ pageLoading = false, showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showCheckoutEntry = false, onCheckoutLogin, onContinueAsGuest, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
+export function Home({ onNavigate, pageLoading = false, showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showCheckoutEntry = false, onCheckoutLogin, onContinueAsGuest, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
   const { loggedIn, logOut, error } = useAuth();
   const bagItems = useBag();
   const bagUnitCount = useBagUnitCount();
@@ -218,11 +227,52 @@ export function Home({ pageLoading = false, showContactUs = false, showWarranty 
   const results = query ? PRODUCTS.filter((product) => product.name.toLocaleLowerCase().includes(query)) : [];
   const [destination, setDestination] = useState<{ id: string } | null>(null);
 
-  function selectProduct(id: string) {
+  const pendingNavigation = useRef<(() => void) | null>(null);
+  useEffect(() => () => { pendingNavigation.current?.(); }, []);
+
+  function closeMenuThen(action: () => void) {
+    // Keep the current page mounted until the desktop panel finishes closing.
+    pendingNavigation.current?.();
+    const panel = document.querySelector<HTMLElement>('[data-slot="navigation-panel"]');
+    const shouldAnimate = Boolean(value && panel && window.matchMedia("(min-width: 768px)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (!shouldAnimate || !panel) {
+      setOpen(false);
+      setValue(null);
+      action();
+      return;
+    }
+    let done = false;
+    function cleanup() {
+      window.clearTimeout(timer);
+      panel?.removeEventListener("transitionend", finish);
+      pendingNavigation.current = null;
+    }
+    function finish(event?: TransitionEvent) {
+      if (event && (event.target !== panel || event.propertyName !== "clip-path")) return;
+      if (done) return;
+      done = true;
+      cleanup();
+      action();
+    }
+    pendingNavigation.current = cleanup;
+    panel.addEventListener("transitionend", finish);
+    // Fallback if the browser suppresses the transition event.
+    const duration = getComputedStyle(panel).getPropertyValue("--semantics-motion-duration-320").trim();
+    const durationMs = duration.endsWith("ms") ? parseFloat(duration) : parseFloat(duration) * 1000;
+    const timer = window.setTimeout(finish, (Number.isFinite(durationMs) ? durationMs : 320) + 100);
     setOpen(false);
     setValue(null);
-    if (onSelectProduct) onSelectProduct(id);
-    else setDestination({ id });
+  }
+
+  function navigateFromMenu(path: string) {
+    closeMenuThen(() => onNavigate?.(path));
+  }
+
+  function selectProduct(id: string) {
+    closeMenuThen(() => {
+      if (onSelectProduct) onSelectProduct(id);
+      else setDestination({ id });
+    });
   }
 
   useEffect(() => {
@@ -285,7 +335,7 @@ export function Home({ pageLoading = false, showContactUs = false, showWarranty 
               <NavigationMenuLink
                 key={menu.label}
                 href="#products"
-                submenu={<MenuContent menu={menu} onSelect={selectProduct} />}
+                submenu={<MenuContent menu={menu} onSelect={selectProduct} onNavigate={onNavigate ? navigateFromMenu : undefined} />}
               >
                 {menu.label}
               </NavigationMenuLink>
@@ -298,7 +348,7 @@ export function Home({ pageLoading = false, showContactUs = false, showWarranty 
             key={menu.label}
             value={menu.label.toLowerCase()}
             menuOnly
-            menu={<MenuContent menu={menu} onSelect={selectProduct} />}
+            menu={<MenuContent menu={menu} onSelect={selectProduct} onNavigate={onNavigate ? navigateFromMenu : undefined} />}
             menuLabel={`${menu.label} menu`}
           >
             {menu.label}
