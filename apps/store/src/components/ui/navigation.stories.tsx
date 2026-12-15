@@ -942,6 +942,7 @@ export const MobileLevels: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    await expect(canvas.getByRole("link", { name: "Home" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Menu" }));
     await expect(canvas.queryByRole("button", { name: "Back" })).toBeNull();
 
@@ -954,6 +955,7 @@ export const MobileLevels: Story = {
       expect(canvas.getByRole("button", { name: "Back" })).toHaveFocus(),
     );
     await expect(canvas.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Home" })).not.toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole("button", { name: "Back" }));
     const root = await canvas.findByRole("link", { name: "Products" });
@@ -977,6 +979,7 @@ export const MobileLevels: Story = {
       ).toBeNull(),
     );
     await expect(canvas.getByRole("button", { name: "Menu" })).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Home" })).toBeVisible();
   },
 };
 

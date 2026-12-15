@@ -1880,19 +1880,19 @@ function NavigationProduct({
       {...props}
     >
       <div className="mx-auto flex w-full items-center justify-between md:max-w-(--semantics-layout-desktop-content-max-width-658) md:justify-center md:gap-(--primitives-spacing-12)">
-        <a
+        {(!expanded || isDesktop) && <a
           href={logoHref}
           aria-label={logoLabel}
           onPointerEnter={(event) => {
             if (event.pointerType === "mouse")
               navigationContext.openFromHover(null);
           }}
-          className={cn(iconButtonClassName, expanded && "max-md:hidden")}
+          className={iconButtonClassName}
         >
           <span className="inline-flex size-(--primitives-spacing-4) items-center justify-center">
             {logo}
           </span>
-        </a>
+        </a>}
         {/* The back control fades out when going back, but leaves at once when the menu closes, so it never shows next to the mark of the closed bar. */}
         {backPresence.mounted && mobileMode !== null ? (
           <button
