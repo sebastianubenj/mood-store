@@ -4,6 +4,7 @@ export interface AuthState {
   ready: boolean;
   loggedIn: boolean;
   userId: string | null;
+  email: string | null;
   linkError: boolean;
   error?: string;
   clearLinkError: () => void;
@@ -15,6 +16,7 @@ export const AuthContext = React.createContext<AuthState>({
   ready: true,
   loggedIn: false,
   userId: null,
+  email: null,
   linkError: false,
   clearLinkError: () => {},
   retry: () => {},

@@ -75,6 +75,8 @@ const meta = {
   beforeEach: () => {
     const originalUrl = window.location.href;
     const originalTitle = document.title;
+    sessionStorage.removeItem("mood-checkout-contact:guest");
+    sessionStorage.removeItem("mood-checkout-contact:test-user");
     localStorage.removeItem(BAG_STORAGE_KEY);
     resetSupabaseMock();
     mocked(checkCompromisedPassword).mockResolvedValue("clear");
@@ -436,6 +438,70 @@ export const CheckoutBrowserHistory: Story = {
   },
 };
 
+export const CheckoutGuestEntry: Story = {
+  parameters: { route: "/bag", historyControls: true },
+  beforeEach: () => { localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify([{ productId: "sp-16", quantity: 2 }])); },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Go to checkout" }));
+    await expect(await canvas.findByRole("heading", { name: "How would you like to continue?" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Forgot password?" })).toHaveAttribute("href", "/forgot-password?next=checkout");
+    await userEvent.click(canvas.getByRole("button", { name: "Continue as guest" }));
+    await expect(await canvas.findByRole("heading", { name: "Checkout" })).toBeVisible();
+    await expect(canvas.getAllByText("$4,598").length).toBeGreaterThan(0);
+    await userEvent.click(canvas.getByRole("button", { name: "Change shipping address" }));
+    await expect(canvas.getByLabelText("Current path")).toHaveTextContent("/checkout/shipping");
+    await userEvent.click(canvas.getByRole("button", { name: "Browser back" }));
+    await expect(canvas.getByRole("heading", { name: "Checkout" })).toBeVisible();
+  },
+};
+
+export const CheckoutSignInEntry: Story = {
+  parameters: { route: "/bag" },
+  beforeEach: () => { localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify([{ productId: "sp-16", quantity: 2 }])); },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Go to checkout" }));
+    await expect(await canvas.findByRole("heading", { name: "How would you like to continue?" })).toBeVisible();
+    await submitLogin(canvasElement);
+    await expect(await canvas.findByRole("heading", { name: "Checkout" })).toBeVisible();
+    await expect(canvas.getAllByText("$4,598").length).toBeGreaterThan(0);
+    await expect(mockAuth.signInWithPassword).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const CheckoutEntryEmptyBag: Story = {
+  parameters: { route: "/checkout/sign-in" },
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByRole("heading", { name: "Your bag is empty" })).toBeVisible();
+  },
+};
+
+export const CheckoutSignedInContact: Story = {
+  parameters: { route: "/checkout", historyControls: true },
+  beforeEach: () => {
+    resetSupabaseMock(exampleSession);
+    localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify([{ productId: "sp-16", quantity: 1 }]));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const email = await canvas.findByLabelText("Email");
+    await expect(email).toHaveValue("alex@example.com");
+    await expect(canvas.getByLabelText(/Phone number/)).toHaveValue("");
+    await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeDisabled();
+    await userEvent.clear(email);
+    await userEvent.type(email, "order@example.com");
+    await userEvent.type(canvas.getByLabelText(/Phone number/), "4155550132");
+    await expect(canvas.getByLabelText(/Phone number/)).toHaveValue("(415) 555-0132");
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm contact information" }));
+    await expect(canvas.getByText("order@example.com")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Change shipping address" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Use this address" }));
+    await expect(canvas.getByText("order@example.com")).toBeVisible();
+    await expect(JSON.parse(sessionStorage.getItem("mood-checkout-contact:test-user")!)).toEqual({ email: "order@example.com", phone: "(415) 555-0132" });
+  },
+};
+
 export const CheckoutFlow: Story = {
   parameters: { route: "/bag" },
   beforeEach: () => {
@@ -444,8 +510,15 @@ export const CheckoutFlow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole("button", { name: "Go to checkout" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "Continue as guest" }));
     await expect(await canvas.findByRole("heading", { name: "Checkout" })).toBeVisible();
     await expect(canvas.getAllByText("$2,299")).toHaveLength(2);
+    await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Add contact information" }));
+    await userEvent.type(canvas.getByLabelText("Email"), "guest@example.com");
+    await userEvent.type(canvas.getByLabelText(/Phone number/), "4155550132");
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm contact information" }));
+    await expect(canvas.getByText("guest@example.com")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Change shipping address" }));
     await expect(canvas.queryByRole("checkbox", { name: "Set as default shipping address" })).toBeNull();
     await expect(within(canvas.getByRole("heading", { name: "Change shipping address" }).closest("section")!).getByText("Default")).toBeVisible();
@@ -487,12 +560,17 @@ export const CheckoutFlow: Story = {
     await expect(billingZip).toHaveValue("12345-6789");
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    const delivery = canvas.getByText(/Estimated delivery:/).textContent;
     await userEvent.click(canvas.getByRole("button", { name: "Confirm and pay" }));
     await expect(await canvas.findByRole("heading", { name: "Order confirmed!" })).toBeVisible();
+    await expect(canvas.getByText(delivery!)).toBeVisible();
     await expect(canvas.getByText(/456 Main Street, Apt 8C/)).toBeVisible();
     await expect(canvas.getByText("Mastercard ····3737")).toBeVisible();
+    const confirmedContact = within(canvas.getByRole("heading", { name: "Contact information" }).closest("section")!);
+    await expect(confirmedContact.getByText("guest@example.com")).toBeVisible();
+    await expect(confirmedContact.getByText("(415) 555-0132")).toBeVisible();
     await expect(canvas.getByText("SP-16 Black")).toBeVisible();
-    await expect(canvas.getByText(/No payment was made or confirmation email sent/)).toBeVisible();
+    await expect(canvas.getByText(/No payment is processed, no order is shipped/)).toBeVisible();
     await expect(JSON.parse(localStorage.getItem(BAG_STORAGE_KEY) ?? "null")).toEqual([]);
     await userEvent.click(canvas.getByRole("button", { name: "Continue shopping" }));
     await expect(canvas.queryByRole("heading", { name: "Order confirmed!" })).toBeNull();
@@ -597,6 +675,7 @@ export const GuestAddressSession: Story = {
 export const GuestCheckoutStartsEmpty: Story = {
   parameters: { route: "/checkout" },
   beforeEach: () => {
+    sessionStorage.removeItem("mood-checkout-contact:guest");
     sessionStorage.removeItem("weave-guest-addresses");
     sessionStorage.removeItem("weave-guest-demo-cards");
     localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify([{ productId: "sp-16", quantity: 1 }]));
@@ -614,6 +693,10 @@ export const GuestCheckoutStartsEmpty: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Use test card" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save and use card" }));
     await expect(await canvas.findByText("Visa ····4242")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Add contact information" }));
+    await userEvent.type(canvas.getByLabelText("Email"), "guest@example.com");
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm contact information" }));
     await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeEnabled();
   },
 };
@@ -956,6 +1039,7 @@ export const CheckoutAfterDeletingAllAddresses: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Bag, 1 item" }));
     await userEvent.click(await body.findByRole("button", { name: "Review bag" }));
     await userEvent.click(await canvas.findByRole("button", { name: "Go to checkout" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm contact information" }));
     await expect(canvas.getByRole("heading", { name: "No saved addresses yet" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Change payment method" }));
@@ -1110,6 +1194,7 @@ export const CheckoutAfterDeletingAllCards: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Bag, 1 item" }));
     await userEvent.click(await body.findByRole("button", { name: "Review bag" }));
     await userEvent.click(await canvas.findByRole("button", { name: "Go to checkout" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Confirm contact information" }));
     await expect(canvas.getByRole("heading", { name: "No saved payment methods yet" })).toBeVisible();
     await expect(canvas.getByText("Add a payment method to continue with your order.")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Confirm and pay" })).toBeDisabled();

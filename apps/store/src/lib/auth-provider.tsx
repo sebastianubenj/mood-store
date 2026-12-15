@@ -82,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ready,
       loggedIn: session !== null,
       userId: session?.user.id ?? null,
+      email: session?.user.email ?? null,
       linkError,
       error,
       clearLinkError,

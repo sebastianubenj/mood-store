@@ -17,6 +17,8 @@ const meta = {
       ],
       address: { name: "Home", first: "John", last: "Doe", street: "123 Main Street", line2: "Apt 4B", city: "New York", state: "NY", zip: "10001" },
       card: { brand: "Visa", last4: "4242" },
+      contact: { email: "john@example.com", phone: "(415) 555-0132" },
+      deliveryEstimate: "Nov 23–25, 2026",
       total: 530300,
     },
     onContinue: () => {},

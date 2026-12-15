@@ -50,6 +50,10 @@ export interface LoginProps {
   ) => Promise<LoginSubmitResult | void> | LoginSubmitResult | void;
   forgotPasswordHref?: string;
   signUpHref?: string;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  footer?: React.ReactNode | ((submitting: boolean) => React.ReactNode);
+  headerClassName?: string;
 }
 
 interface FieldErrors {
@@ -121,6 +125,10 @@ export function LoginForm({
   onSubmit,
   forgotPasswordHref = "#",
   signUpHref = "#",
+  title = "Welcome back",
+  description = "Sign in to your account.",
+  footer,
+  headerClassName,
 }: LoginProps) {
   const id = React.useId();
   const emailId = `${id}-email`;
@@ -247,7 +255,7 @@ export function LoginForm({
             }}
           >
             <div className="flex w-full flex-col items-start gap-(--primitives-spacing-4)">
-              <PageHeader title="Welcome back" description="Sign in to your account." />
+              <PageHeader title={title} description={description} titleAs={footer ? "h2" : "h1"} className={headerClassName} />
 
               <Field
                 label="Email"
@@ -345,7 +353,7 @@ export function LoginForm({
                   <FormAlert id={formAlertId}>{typeof formError === "object" ? formError.message : LOGIN_COPY.network}</FormAlert>
                 ) : null}
               </div>
-              <p
+              {(typeof footer === "function" ? footer(submitting) : footer) ?? <p
                 className={`m-0 flex w-full items-start justify-center gap-(--primitives-spacing-1)
                   font-sans [font-weight:var(--semantics-typography-button-font-weight)]
                   text-(length:--semantics-typography-button-button-xl-font-size)
@@ -360,7 +368,7 @@ export function LoginForm({
                 >
                   Sign up
                 </Link>
-              </p>
+              </p>}
             </div>
           </form>
   );

@@ -28,6 +28,7 @@ const Faqs = lazy(() => import("@/views/faqs/faqs").then(({ Faqs }) => ({ defaul
 const CareMaintenance = lazy(() => import("@/views/care-maintenance/care-maintenance").then(({ CareMaintenance }) => ({ default: CareMaintenance })));
 const ProductDetailContent = lazy(() => import("@/patterns/product-detail-content/product-detail-content").then(({ ProductDetailContent }) => ({ default: ProductDetailContent })));
 const Bag = lazy(() => import("@/views/bag/bag").then(({ Bag }) => ({ default: Bag })));
+const CheckoutEntry = lazy(() => import("@/views/checkout-entry/checkout-entry").then(({ CheckoutEntry }) => ({ default: CheckoutEntry })));
 const Checkout = lazy(() => import("@/views/checkout/checkout").then(({ Checkout }) => ({ default: Checkout })));
 const PaymentMethods = lazy(() => import("@/views/payment-methods/payment-methods").then(({ PaymentMethods }) => ({ default: PaymentMethods })));
 const GettingStarted = lazy(() => import("@/views/getting-started/getting-started").then(({ GettingStarted }) => ({ default: GettingStarted })));
@@ -186,6 +187,9 @@ export interface HomeProps {
   showBag?: boolean;
   showCheckout?: boolean;
   onCheckout?: () => void;
+  showCheckoutEntry?: boolean;
+  onCheckoutLogin?: import("@weaveui/ds").LoginProps["onSubmit"];
+  onContinueAsGuest?: () => void;
   showSavedAddresses?: boolean;
   showPaymentMethods?: boolean;
   onPaymentMethods?: () => void;
@@ -197,7 +201,7 @@ export interface HomeProps {
   onSelectProduct?: (id: string) => void;
 }
 
-export function Home({ showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
+export function Home({ showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showCheckoutEntry = false, onCheckoutLogin, onContinueAsGuest, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
   const { loggedIn, logOut, error } = useAuth();
   const bagItems = useBag();
   const bagUnitCount = useBagUnitCount();
@@ -319,7 +323,7 @@ export function Home({ showContactUs = false, showWarranty = false, showReturnsR
           </FormAlert>
         ) : null}
         <Suspense fallback={<div role="status" className="mx-auto w-full max-w-(--semantics-layout-desktop-content-max-width-1062) px-(--semantics-layout-mobile-grid-margin) py-(--primitives-spacing-12) md:px-(--primitives-spacing-8)">Loading…</div>}>
-        {showContactUs ? <ContactUs /> : showWarranty ? <Warranty /> : showReturnsRefunds ? <ReturnsRefunds /> : showShippingDelivery ? <ShippingDelivery /> : showProductSetup ? <ProductSetup /> : showOurStory ? <OurStory /> : showFaqs ? <Faqs /> : showCareMaintenance ? <CareMaintenance /> : showGettingStarted ? <GettingStarted /> : showCreativeWorkflows ? <CreativeWorkflows /> : showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
+        {showContactUs ? <ContactUs /> : showWarranty ? <Warranty /> : showReturnsRefunds ? <ReturnsRefunds /> : showShippingDelivery ? <ShippingDelivery /> : showProductSetup ? <ProductSetup /> : showOurStory ? <OurStory /> : showFaqs ? <Faqs /> : showCareMaintenance ? <CareMaintenance /> : showGettingStarted ? <GettingStarted /> : showCreativeWorkflows ? <CreativeWorkflows /> : showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckoutEntry ? <CheckoutEntry onSubmit={async values => onCheckoutLogin?.(values)} onContinueAsGuest={() => onContinueAsGuest?.()} /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
         </Suspense>
       </main>
       <HomeFooter />

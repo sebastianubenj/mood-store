@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/auth-context";
 import { checkCompromisedPassword } from "@/lib/password-security";
 import { AuthLayout } from "@/views/auth-layout";
 import { PRODUCTS } from "@/lib/catalog";
-import { clearBag } from "@/lib/bag";
+import { clearBag, useBagEntries } from "@/lib/bag";
 import { PaymentMethodsProvider } from "@/lib/payment-methods-provider";
 import { AddressesProvider } from "@/lib/addresses-provider";
 import { useAddresses } from "@/lib/addresses-context";
@@ -57,6 +57,7 @@ function PageTitle() {
   const { pathname } = useLocation();
   let title: string | undefined;
   if (pathname === "/bag") title = "Bag";
+  else if (pathname === "/checkout/sign-in") title = "Checkout";
   else if (pathname.startsWith("/checkout")) {
     title = ({ "/checkout": "Checkout", "/checkout/shipping": "Change shipping address", "/checkout/shipping/new": "Add new address", "/checkout/payment": "Change payment method", "/checkout/payment/new": "Add new card" } as Record<string, string>)[pathname] ?? "Checkout";
   } else if (pathname.startsWith("/saved-addresses")) {
@@ -72,21 +73,26 @@ function PageTitle() {
   return null;
 }
 
-function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = false, showSavedAddresses = false, showPaymentMethods = false, showPhilosophy = false, showBehindTheDesign = false, showCreativeWorkflows = false, showGettingStarted = false, showCareMaintenance = false, showFaqs = false, showOurStory = false, showProductSetup = false, showShippingDelivery = false, showReturnsRefunds = false, showWarranty = false, showContactUs = false }: { showBag?: boolean; showCheckout?: boolean; showConfirmation?: boolean; showSavedAddresses?: boolean; showPaymentMethods?: boolean; showPhilosophy?: boolean; showBehindTheDesign?: boolean; showCreativeWorkflows?: boolean; showGettingStarted?: boolean; showCareMaintenance?: boolean; showFaqs?: boolean; showOurStory?: boolean; showProductSetup?: boolean; showShippingDelivery?: boolean; showReturnsRefunds?: boolean; showWarranty?: boolean; showContactUs?: boolean }) {
+function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = false, showSavedAddresses = false, showPaymentMethods = false, showPhilosophy = false, showBehindTheDesign = false, showCreativeWorkflows = false, showGettingStarted = false, showCareMaintenance = false, showFaqs = false, showOurStory = false, showProductSetup = false, showShippingDelivery = false, showReturnsRefunds = false, showWarranty = false, showContactUs = false, showCheckoutEntry = false }: { showCheckoutEntry?: boolean; showBag?: boolean; showCheckout?: boolean; showConfirmation?: boolean; showSavedAddresses?: boolean; showPaymentMethods?: boolean; showPhilosophy?: boolean; showBehindTheDesign?: boolean; showCreativeWorkflows?: boolean; showGettingStarted?: boolean; showCareMaintenance?: boolean; showFaqs?: boolean; showOurStory?: boolean; showProductSetup?: boolean; showShippingDelivery?: boolean; showReturnsRefunds?: boolean; showWarranty?: boolean; showContactUs?: boolean }) {
   const { productId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { ready, loggedIn } = useAuth();
+  const entries = useBagEntries();
   const addresses = useAddresses();
   const cards = usePaymentMethods();
   const needsAddresses = showCheckout || showSavedAddresses || showPaymentMethods;
   const needsCards = showCheckout || showPaymentMethods;
   if ((needsAddresses && addresses.loading) || (needsCards && cards.loading)) return <div role="status">Loading saved information…</div>;
   if ((needsAddresses && addresses.loadError) || (needsCards && cards.loadError)) return <div><p role="alert">Unable to load your saved information. Please try again.</p><Button onClick={() => { if (addresses.loadError) addresses.retry(); if (cards.loadError) cards.retry(); }}>Try again</Button></div>;
+  if (showCheckoutEntry && !ready) return <div role="status">Loading…</div>;
+  if (showCheckoutEntry && entries.length === 0) return <Navigate to="/bag" replace />;
+  if (showCheckoutEntry && loggedIn) return <Navigate to="/checkout" replace />;
   const confirmedOrder = showConfirmation ? location.state as ConfirmedOrder | null : null;
   if (showConfirmation && !confirmedOrder) return <Navigate to="/" replace />;
   const product = productId ? PRODUCTS.find((item) => item.id === productId) : undefined;
   if (productId && !product) return <Navigate to="/" replace />;
-  return <Home product={product} showContactUs={showContactUs} showWarranty={showWarranty} showReturnsRefunds={showReturnsRefunds} showShippingDelivery={showShippingDelivery} showProductSetup={showProductSetup} showOurStory={showOurStory} showFaqs={showFaqs} showCareMaintenance={showCareMaintenance} showGettingStarted={showGettingStarted} showCreativeWorkflows={showCreativeWorkflows} showBehindTheDesign={showBehindTheDesign} showPhilosophy={showPhilosophy} showBag={showBag} showCheckout={showCheckout} showSavedAddresses={showSavedAddresses} showPaymentMethods={showPaymentMethods} onPaymentMethods={() => navigate("/payment-methods")} onSavedAddresses={() => navigate("/saved-addresses")} confirmedOrder={confirmedOrder ?? undefined} onConfirm={(order) => { clearBag(); navigate("/order-confirmed", { state: order, replace: true }); }} onContinueShopping={() => navigate("/")} onCheckout={() => navigate("/checkout")} onReview={() => navigate("/bag")} onSelectProduct={(id) => navigate(`/products/${id}`)} />;
+  return <Home product={product} showContactUs={showContactUs} showWarranty={showWarranty} showReturnsRefunds={showReturnsRefunds} showShippingDelivery={showShippingDelivery} showProductSetup={showProductSetup} showOurStory={showOurStory} showFaqs={showFaqs} showCareMaintenance={showCareMaintenance} showGettingStarted={showGettingStarted} showCreativeWorkflows={showCreativeWorkflows} showBehindTheDesign={showBehindTheDesign} showPhilosophy={showPhilosophy} showBag={showBag} showCheckout={showCheckout} showCheckoutEntry={showCheckoutEntry} onContinueAsGuest={() => navigate("/checkout", { replace: true })} onCheckoutLogin={async values => { const result = await signInAccount(values); if (result === "email-not-confirmed") return { type: "error", message: EMAIL_NOT_CONFIRMED }; if (result === "signed-in") { navigate("/checkout", { replace: true }); return; } return result; }} showSavedAddresses={showSavedAddresses} showPaymentMethods={showPaymentMethods} onPaymentMethods={() => navigate("/payment-methods")} onSavedAddresses={() => navigate("/saved-addresses")} confirmedOrder={confirmedOrder ?? undefined} onConfirm={(order) => { clearBag(); navigate("/order-confirmed", { state: order, replace: true }); }} onContinueShopping={() => navigate("/")} onCheckout={() => navigate(loggedIn ? "/checkout" : "/checkout/sign-in")} onReview={() => navigate("/bag")} onSelectProduct={(id) => navigate(`/products/${id}`)} />;
 }
 
 function AuthLinkRedirect() {
@@ -179,10 +185,12 @@ function RegisterRoute() {
 }
 
 function ForgotPasswordRoute() {
+  const { search } = useLocation();
+  const loginHref = new URLSearchParams(search).get("next") === "checkout" ? "/checkout/sign-in" : "/login";
   return (
     <ForgotPassword
       logoHref="/"
-      loginHref="/login"
+      loginHref={loginHref}
       onSubmit={async ({ email }) => {
         const result = await requestPasswordReset(email);
         if (result === "sent") return;
@@ -276,6 +284,7 @@ export function App() {
           <Route path="/support/faqs" element={<StoreRoute showFaqs />} />
           <Route path="/learn/care-maintenance" element={<StoreRoute showCareMaintenance />} />
           <Route path="/learn/getting-started" element={<StoreRoute showGettingStarted />} />
+          <Route path="/checkout/sign-in" element={<StoreRoute showCheckoutEntry />} />
           <Route path="/checkout/*" element={<StoreRoute showCheckout />} />
           <Route path="/saved-addresses/*" element={<StoreRoute showSavedAddresses />} />
           <Route path="/payment-methods/*" element={<StoreRoute showPaymentMethods />} />
