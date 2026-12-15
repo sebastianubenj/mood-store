@@ -13,6 +13,7 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
   const trackRef = useRef<HTMLDivElement>(null);
   const targetPosition = useRef(1);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const touching = useRef(false);
   const images = [{ src: product.src, alt: product.alt }, ...(product.images ?? [])];
   const slideCount = Math.max(4, images.length);
   useLayoutEffect(() => {
@@ -44,28 +45,50 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
   }
   const move = (offset: number) => scrollToPosition(targetPosition.current + offset);
 
+  function normalizePosition(track: HTMLDivElement) {
+    if (!track.clientWidth) return;
+    const position = Math.round(track.scrollLeft / track.clientWidth);
+    if ((position !== 0 && position !== slideCount + 1) || Math.abs(track.scrollLeft - position * track.clientWidth) > 2) {
+      targetPosition.current = position;
+      return;
+    }
+    const normalized = position === 0 ? slideCount : 1;
+    targetPosition.current = normalized;
+    // The cloned slide is identical; jump without letting smooth scrolling or snap animate it.
+    const snap = track.style.scrollSnapType;
+    const behavior = track.style.scrollBehavior;
+    track.style.scrollSnapType = "none";
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = normalized * track.clientWidth;
+    void track.offsetWidth;
+    track.style.scrollSnapType = snap;
+    track.style.scrollBehavior = behavior;
+  }
+
   function syncScroll(track: HTMLDivElement) {
     if (!track.clientWidth) return;
     const position = Math.round(track.scrollLeft / track.clientWidth);
     setSlide((position - 1 + slideCount) % slideCount);
     clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => {
-      const settled = Math.round(track.scrollLeft / track.clientWidth);
-      if (settled === 0 || settled === slideCount + 1) {
-        const normalized = settled === 0 ? slideCount : 1;
-        targetPosition.current = normalized;
-        track.scrollTo({ left: normalized * track.clientWidth, behavior: "instant" });
-      } else {
-        targetPosition.current = settled;
-      }
-    }, 150);
+    if (touching.current) return;
+    settleTimer.current = setTimeout(() => normalizePosition(track), 150);
   }
 
   return (
     <div className="flex justify-center px-(--semantics-layout-mobile-grid-margin) md:px-(--primitives-spacing-8)">
       <div className="flex w-full max-w-(--semantics-layout-desktop-content-max-width-1062) flex-col gap-(--primitives-spacing-4) pt-(--primitives-spacing-4) pb-(--primitives-spacing-32) md:flex-row md:gap-(--primitives-spacing-6)">
         <section aria-label={`${product.name} images`} aria-roledescription="carousel" className="relative aspect-square w-full overflow-hidden [background-color:var(--semantics-colors-background-subtle)] md:w-0 md:flex-1">
-          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onScroll={(event) => syncScroll(event.currentTarget)} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
+          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onTouchStart={(event) => {
+            clearTimeout(settleTimer.current);
+            normalizePosition(event.currentTarget);
+            touching.current = true;
+          }} onTouchEnd={(event) => {
+            touching.current = false;
+            syncScroll(event.currentTarget);
+          }} onTouchCancel={(event) => {
+            touching.current = false;
+            syncScroll(event.currentTarget);
+          }} onScroll={(event) => syncScroll(event.currentTarget)} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
             {Array.from({ length: slideCount + 2 }, (_, position) => {
               const index = (position - 1 + slideCount) % slideCount;
               const clone = position === 0 || position === slideCount + 1;
