@@ -74,8 +74,8 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
     const position = Math.round(track.scrollLeft / track.clientWidth);
     setSlide(((position % slideCount) + slideCount) % slideCount);
     clearTimeout(settleTimer.current);
-    if (touching.current) return;
-    settleTimer.current = setTimeout(() => normalizePosition(track), 150);
+    if (touching.current || "onscrollend" in track) return;
+    settleTimer.current = setTimeout(() => normalizePosition(track), 300);
   }
 
   return (
@@ -91,12 +91,12 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
           }} onTouchCancel={(event) => {
             touching.current = false;
             syncScroll(event.currentTarget);
-          }} onScroll={(event) => syncScroll(event.currentTarget)} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
+          }} onScroll={(event) => syncScroll(event.currentTarget)} onScrollEnd={(event) => { if (!touching.current) normalizePosition(event.currentTarget); }} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
             {Array.from({ length: slideCount * 3 }, (_, position) => {
               const index = position % slideCount;
               const clone = position < slideCount || position >= slideCount * 2;
               return (
-              <div key={position} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={clone || slide !== index} className="flex size-full shrink-0 snap-start snap-always items-center justify-center">
+              <div key={position} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={clone || slide !== index} className="flex size-full shrink-0 snap-start items-center justify-center">
                 {images[index] ? <StoreImage src={images[index].src} alt={images[index].alt} draggable={false} className="size-full object-contain" /> : <Icon name="image" aria-label="Product image coming soon" size="58.4%" className="[color:var(--semantics-colors-border-default)]" />}
               </div>
               );
