@@ -60,7 +60,7 @@ export function SavedAddresses() {
         <div className="flex flex-col gap-(--primitives-spacing-4)"><div className="grid gap-(--primitives-spacing-4) md:grid-cols-2">
           <AddressFields prefix="saved" contact values={editing} />
         </div>{addresses.length > 0 && !editingDefault && <Checkbox name="saved-default"><span className={body}>Set as default shipping address</span></Checkbox>}</div>
-        <div className="flex gap-(--primitives-spacing-4) md:justify-end"><Button type="button" variant="outline" size="lg" className="flex-1 md:flex-none" disabled={pending} onClick={() => { clearError(); back(); }}>Cancel</Button><Button type="submit" size="lg" disabled={pending} className="flex-1 md:flex-none">{editing ? "Save changes" : "Save address"}</Button></div>
+        <div className="flex gap-(--primitives-spacing-4) md:justify-end"><Button type="button" variant="outline" size="lg" className="flex-1 md:flex-none" disabled={pending} onClick={() => { clearError(); back(); }}>Cancel</Button><Button type="submit" size="lg" loading={pending} className="flex-1 md:flex-none">{editing ? "Save changes" : "Save address"}</Button></div>
       </ValidationForm>
     </section> : <section aria-labelledby="your-addresses-heading"><h2 id="your-addresses-heading" className={heading}>Your addresses</h2>
       <div className="mt-(--primitives-spacing-2) grid gap-(--primitives-spacing-4) md:grid-cols-2">{addresses.map(address => {
@@ -90,12 +90,12 @@ export function SavedAddresses() {
             </div>
             {error && <FormAlert className="mt-(--primitives-spacing-4)">{error}</FormAlert>}
             <div className="mt-(--primitives-spacing-8) flex flex-col gap-(--primitives-spacing-4) md:hidden">
-              <Button variant="destructive" size="lg" className="w-full" disabled={pending || Boolean(needsReplacement && !replacementId)} onClick={async () => { if (await deleteAddress(deleting.id, replacementId ?? undefined)) setDeletingId(null); }}>Delete address</Button>
+              <Button variant="destructive" size="lg" className="w-full" loading={pending} disabled={Boolean(needsReplacement && !replacementId)} onClick={async () => { if (await deleteAddress(deleting.id, replacementId ?? undefined)) setDeletingId(null); }}>Delete address</Button>
               <Dialog.Close render={<Button variant="outline" size="lg" className="w-full" disabled={pending} />}>Cancel</Dialog.Close>
             </div>
             <div className="mt-(--primitives-spacing-8) hidden gap-(--primitives-spacing-4) md:flex">
               <Dialog.Close render={<Button variant="outline" size="lg" className="flex-1" disabled={pending} />}>Cancel</Dialog.Close>
-              <Button variant="destructive" size="lg" className="flex-1" disabled={pending || Boolean(needsReplacement && !replacementId)} onClick={async () => { if (await deleteAddress(deleting.id, replacementId ?? undefined)) setDeletingId(null); }}>Delete address</Button>
+              <Button variant="destructive" size="lg" className="flex-1" loading={pending} disabled={Boolean(needsReplacement && !replacementId)} onClick={async () => { if (await deleteAddress(deleting.id, replacementId ?? undefined)) setDeletingId(null); }}>Delete address</Button>
             </div>
           </Dialog.Popup>
         </Dialog.Viewport>

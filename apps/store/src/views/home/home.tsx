@@ -1,3 +1,4 @@
+import { PageLoading } from "@/components/ui/page-loading";
 import { StoreImage } from "@/components/store-image";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -171,6 +172,7 @@ function ProductLinks({
 }
 
 export interface HomeProps {
+  pageLoading?: boolean;
   onReview?: () => void;
   showContactUs?: boolean;
   showWarranty?: boolean;
@@ -201,7 +203,7 @@ export interface HomeProps {
   onSelectProduct?: (id: string) => void;
 }
 
-export function Home({ showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showCheckoutEntry = false, onCheckoutLogin, onContinueAsGuest, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
+export function Home({ pageLoading = false, showContactUs = false, showWarranty = false, showReturnsRefunds = false, showShippingDelivery = false, showProductSetup = false, showOurStory = false, showFaqs = false, showCareMaintenance = false, showGettingStarted = false, showCreativeWorkflows = false, showBehindTheDesign = false, showPhilosophy = false, onReview, product, onSelectProduct, showBag = false, showCheckout = false, showCheckoutEntry = false, onCheckoutLogin, onContinueAsGuest, showSavedAddresses = false, showPaymentMethods = false, onPaymentMethods, onSavedAddresses, onCheckout, onConfirm, confirmedOrder, onContinueShopping }: HomeProps) {
   const { loggedIn, logOut, error } = useAuth();
   const bagItems = useBag();
   const bagUnitCount = useBagUnitCount();
@@ -295,7 +297,7 @@ export function Home({ showContactUs = false, showWarranty = false, showReturnsR
           <NavigationLink
             key={menu.label}
             value={menu.label.toLowerCase()}
-            href="#products"
+            menuOnly
             menu={<MenuContent menu={menu} onSelect={selectProduct} />}
             menuLabel={`${menu.label} menu`}
           >
@@ -322,8 +324,8 @@ export function Home({ showContactUs = false, showWarranty = false, showReturnsR
             {error}
           </FormAlert>
         ) : null}
-        <Suspense fallback={<div role="status" className="mx-auto w-full max-w-(--semantics-layout-desktop-content-max-width-1062) px-(--semantics-layout-mobile-grid-margin) py-(--primitives-spacing-12) md:px-(--primitives-spacing-8)">Loading…</div>}>
-        {showContactUs ? <ContactUs /> : showWarranty ? <Warranty /> : showReturnsRefunds ? <ReturnsRefunds /> : showShippingDelivery ? <ShippingDelivery /> : showProductSetup ? <ProductSetup /> : showOurStory ? <OurStory /> : showFaqs ? <Faqs /> : showCareMaintenance ? <CareMaintenance /> : showGettingStarted ? <GettingStarted /> : showCreativeWorkflows ? <CreativeWorkflows /> : showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckoutEntry ? <CheckoutEntry onSubmit={async values => onCheckoutLogin?.(values)} onContinueAsGuest={() => onContinueAsGuest?.()} /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
+        <Suspense fallback={<PageLoading details={showCheckout || showSavedAddresses || showPaymentMethods} title={showCheckout ? "Checkout" : showSavedAddresses ? "Saved addresses" : showPaymentMethods ? "Payment methods" : undefined} checkout={showCheckout} />}>
+        {pageLoading ? <PageLoading details title={showCheckout ? "Checkout" : showSavedAddresses ? "Saved addresses" : showPaymentMethods ? "Payment methods" : undefined} checkout={showCheckout} /> : showContactUs ? <ContactUs /> : showWarranty ? <Warranty /> : showReturnsRefunds ? <ReturnsRefunds /> : showShippingDelivery ? <ShippingDelivery /> : showProductSetup ? <ProductSetup /> : showOurStory ? <OurStory /> : showFaqs ? <Faqs /> : showCareMaintenance ? <CareMaintenance /> : showGettingStarted ? <GettingStarted /> : showCreativeWorkflows ? <CreativeWorkflows /> : showBehindTheDesign ? <BehindTheDesign /> : showPhilosophy ? <OurPhilosophy /> : confirmedOrder ? <OrderConfirmed order={confirmedOrder} onContinue={() => onContinueShopping?.()} /> : showSavedAddresses ? <SavedAddresses /> : showPaymentMethods ? <PaymentMethods /> : showCheckoutEntry ? <CheckoutEntry onSubmit={async values => onCheckoutLogin?.(values)} onContinueAsGuest={() => onContinueAsGuest?.()} /> : showCheckout ? <Checkout onConfirm={order => onConfirm?.(order)} /> : showBag ? <Bag onCheckout={onCheckout} /> : product ? <ProductDetailContent key={product.id} product={product} onAdd={() => addProductToBag(product)} /> : <HomeProducts onAction={addProductToBag} />}
         </Suspense>
       </main>
       <HomeFooter />

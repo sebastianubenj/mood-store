@@ -13,8 +13,6 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
   const trackRef = useRef<HTMLDivElement>(null);
   const targetPosition = useRef(1);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const touching = useRef(false);
-  const gesture = useRef<{ x: number; y: number; left: number; time: number; horizontal: boolean } | null>(null);
   const images = [{ src: product.src, alt: product.alt }, ...(product.images ?? [])];
   const slideCount = Math.max(4, images.length);
   useLayoutEffect(() => {
@@ -51,7 +49,6 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
     const position = Math.round(track.scrollLeft / track.clientWidth);
     setSlide((position - 1 + slideCount) % slideCount);
     clearTimeout(settleTimer.current);
-    if (touching.current) return;
     settleTimer.current = setTimeout(() => {
       const settled = Math.round(track.scrollLeft / track.clientWidth);
       if (settled === 0 || settled === slideCount + 1) {
@@ -64,28 +61,11 @@ export function ProductDetailContent({ product, onAdd }: ProductDetailContentPro
     }, 150);
   }
 
-  function finishTouch(track: HTMLDivElement, x: number, time: number, cancelled = false) {
-    const start = gesture.current;
-    gesture.current = null;
-    touching.current = false;
-    if (!start) return;
-    track.style.scrollSnapType = "";
-    if (start.horizontal) {
-      const distance = x - start.x;
-      const fast = time - start.time < 300 && Math.abs(distance) > 24;
-      const advance = !cancelled && (Math.abs(distance) > track.clientWidth * 0.12 || fast);
-      const initial = Math.round(start.left / track.clientWidth);
-      const target = Math.max(0, Math.min(slideCount + 1, initial + (advance ? (distance < 0 ? 1 : -1) : 0)));
-      scrollToPosition(target);
-    }
-    syncScroll(track);
-  }
-
   return (
     <div className="flex justify-center px-(--semantics-layout-mobile-grid-margin) md:px-(--primitives-spacing-8)">
       <div className="flex w-full max-w-(--semantics-layout-desktop-content-max-width-1062) flex-col gap-(--primitives-spacing-4) pt-(--primitives-spacing-4) pb-(--primitives-spacing-32) md:flex-row md:gap-(--primitives-spacing-6)">
         <section aria-label={`${product.name} images`} aria-roledescription="carousel" className="relative aspect-square w-full overflow-hidden [background-color:var(--semantics-colors-background-subtle)] md:w-0 md:flex-1">
-          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onTouchStart={(event) => { const track = event.currentTarget; const touch = event.touches[0]; touching.current = true; clearTimeout(settleTimer.current); targetPosition.current = Math.round(track.scrollLeft / track.clientWidth); gesture.current = { x: touch.clientX, y: touch.clientY, left: track.scrollLeft, time: event.timeStamp, horizontal: false }; }} onTouchMove={(event) => { const start = gesture.current; if (!start) return; const track = event.currentTarget; const touch = event.touches[0]; const dx = touch.clientX - start.x; const dy = touch.clientY - start.y; if (!start.horizontal && Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy)) { start.horizontal = true; track.style.scrollSnapType = "none"; } if (start.horizontal) { const initial = Math.round(start.left / track.clientWidth) * track.clientWidth; track.scrollTo({ left: Math.max(initial - track.clientWidth, Math.min(initial + track.clientWidth, start.left - dx)), behavior: "instant" }); } }} onTouchEnd={(event) => finishTouch(event.currentTarget, event.changedTouches[0].clientX, event.timeStamp)} onTouchCancel={(event) => finishTouch(event.currentTarget, event.changedTouches[0]?.clientX ?? gesture.current?.x ?? 0, event.timeStamp, true)} onScroll={(event) => syncScroll(event.currentTarget)} className="flex size-full touch-pan-y snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
+          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onScroll={(event) => syncScroll(event.currentTarget)} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
             {Array.from({ length: slideCount + 2 }, (_, position) => {
               const index = (position - 1 + slideCount) % slideCount;
               const clone = position === 0 || position === slideCount + 1;

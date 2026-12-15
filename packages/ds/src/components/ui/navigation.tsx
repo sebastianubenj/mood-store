@@ -524,6 +524,8 @@ function NavigationMark() {
 interface NavigationLinkBaseProps extends React.ComponentProps<"a"> {
   /** Identifies the link in `Navigation` `value` and `defaultValue`. Generated when omitted. */
   value?: string;
+  /** Opens the menu without navigating. */
+  menuOnly?: boolean;
 }
 
 export type NavigationLinkProps = NavigationLinkBaseProps &
@@ -547,6 +549,7 @@ export type NavigationLinkProps = NavigationLinkBaseProps &
   );
 
 export function NavigationLink({
+  menuOnly = false,
   menu,
   menuLabel,
   value,
@@ -612,14 +615,29 @@ export function NavigationLink({
       value={itemValue}
       className="group/item relative max-md:hidden"
     >
-      {anchor}
-      <NavigationMenu.Trigger
-        data-slot="navigation-link-menu-trigger"
-        aria-label={menuLabel}
-        className={cn(focusRing, chevronClassName)}
-      >
-        <Icon name="chevron-down" size="var(--primitives-spacing-3)" />
-      </NavigationMenu.Trigger>
+      {menuOnly ? (
+        <NavigationMenu.Trigger
+          data-slot="navigation-link"
+          className={cn(linkClassName, "pointer-events-auto", className)}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") navigation?.openFromHover(itemValue);
+          }}
+          onPointerLeave={() => navigation?.cancelPendingOpen()}
+        >
+          {children}
+        </NavigationMenu.Trigger>
+      ) : (
+        <>
+          {anchor}
+          <NavigationMenu.Trigger
+            data-slot="navigation-link-menu-trigger"
+            aria-label={menuLabel}
+            className={cn(focusRing, chevronClassName)}
+          >
+            <Icon name="chevron-down" size="var(--primitives-spacing-3)" />
+          </NavigationMenu.Trigger>
+        </>
+      )}
       <NavigationMenu.Content
         className={cn(panelContentClassName, "justify-start")}
       >

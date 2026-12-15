@@ -180,7 +180,7 @@ export function Button({
   const isIconOnly = resolvedSize.startsWith("icon-");
   const iconSize = ICON_BOX[resolvedSize];
   const showLoadingVisuals = loading && !disabled;
-  const loader = <Icon name="loader" size={iconSize} className="animate-spin" />;
+  const loader = <Icon name="loader" size={iconSize} className="motion-safe:animate-spin" />;
 
   if (import.meta.env.DEV) {
     if (isIconOnly && !icon) {
