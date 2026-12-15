@@ -1,5 +1,6 @@
 import { StoreImage } from "@/components/store-image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { Button, Icon } from "@weaveui/ds";
 import type { HomeProduct } from "@/lib/catalog";
 
@@ -10,97 +11,37 @@ export interface ProductDetailContentProps {
 
 export function ProductDetailContent({ product, onAdd }: ProductDetailContentProps) {
   const [slide, setSlide] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const targetPosition = useRef(0);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const touching = useRef(false);
+  const [viewportRef, carousel] = useEmblaCarousel({
+    loop: true,
+    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+  });
   const images = [{ src: product.src, alt: product.alt }, ...(product.images ?? [])];
   const slideCount = Math.max(4, images.length);
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (track) {
-      targetPosition.current = slideCount;
-      track.scrollTo({ left: slideCount * track.clientWidth, behavior: "instant" });
-    }
-  }, [slideCount]);
 
-  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  useEffect(() => {
+    if (!carousel) return;
+    const syncSlide = () => setSlide(carousel.selectedScrollSnap());
+    syncSlide();
+    carousel.on("select", syncSlide);
+    carousel.on("reInit", syncSlide);
+    return () => { carousel.off("select", syncSlide); carousel.off("reInit", syncSlide); };
+  }, [carousel]);
 
-  function scrollToPosition(position: number) {
-    const track = trackRef.current;
-    if (!track) return;
-    clearTimeout(settleTimer.current);
-    if (position >= slideCount * 3 || position < 0) {
-      normalizePosition(track);
-      position = targetPosition.current + (position < 0 ? -1 : 1);
-    }
-    targetPosition.current = position;
-    track.scrollTo({ left: position * track.clientWidth });
-  }
-
-  function goToSlide(index: number) {
-    const currentPosition = targetPosition.current;
-    const current = ((currentPosition % slideCount) + slideCount) % slideCount;
-    let delta = index - current;
-    if (delta > slideCount / 2) delta -= slideCount;
-    if (delta < -slideCount / 2) delta += slideCount;
-    const position = currentPosition + delta;
-    scrollToPosition(position);
-  }
-  const move = (offset: number) => scrollToPosition(targetPosition.current + offset);
-
-  function normalizePosition(track: HTMLDivElement) {
-    if (!track.clientWidth) return;
-    const position = Math.round(track.scrollLeft / track.clientWidth);
-    if ((position >= slideCount && position < slideCount * 2) || Math.abs(track.scrollLeft - position * track.clientWidth) > 2) {
-      targetPosition.current = position;
-      return;
-    }
-    const normalized = slideCount + ((position % slideCount) + slideCount) % slideCount;
-    targetPosition.current = normalized;
-    // The cloned slide is identical; jump without letting smooth scrolling or snap animate it.
-    const snap = track.style.scrollSnapType;
-    const behavior = track.style.scrollBehavior;
-    track.style.scrollSnapType = "none";
-    track.style.scrollBehavior = "auto";
-    track.scrollLeft = normalized * track.clientWidth;
-    void track.offsetWidth;
-    track.style.scrollSnapType = snap;
-    track.style.scrollBehavior = behavior;
-  }
-
-  function syncScroll(track: HTMLDivElement) {
-    if (!track.clientWidth) return;
-    const position = Math.round(track.scrollLeft / track.clientWidth);
-    setSlide(((position % slideCount) + slideCount) % slideCount);
-    clearTimeout(settleTimer.current);
-    if (touching.current || "onscrollend" in track) return;
-    settleTimer.current = setTimeout(() => normalizePosition(track), 300);
-  }
+  const move = (offset: number) => offset < 0 ? carousel?.scrollPrev() : carousel?.scrollNext();
+  const goToSlide = (index: number) => carousel?.scrollTo(index);
 
   return (
     <div className="flex justify-center px-(--semantics-layout-mobile-grid-margin) md:px-(--primitives-spacing-8)">
       <div className="flex w-full max-w-(--semantics-layout-desktop-content-max-width-1062) flex-col gap-(--primitives-spacing-4) pt-(--primitives-spacing-4) pb-(--primitives-spacing-32) md:flex-row md:gap-(--primitives-spacing-6)">
         <section aria-label={`${product.name} images`} aria-roledescription="carousel" className="relative aspect-square w-full overflow-hidden [background-color:var(--semantics-colors-background-subtle)] md:w-0 md:flex-1">
-          <div ref={trackRef} tabIndex={0} aria-label="Product images" role="group" onTouchStart={() => {
-            clearTimeout(settleTimer.current);
-            touching.current = true;
-          }} onTouchEnd={(event) => {
-            touching.current = false;
-            syncScroll(event.currentTarget);
-          }} onTouchCancel={(event) => {
-            touching.current = false;
-            syncScroll(event.currentTarget);
-          }} onScroll={(event) => syncScroll(event.currentTarget)} onScrollEnd={(event) => { if (!touching.current) normalizePosition(event.currentTarget); }} className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
-            {Array.from({ length: slideCount * 3 }, (_, position) => {
-              const index = position % slideCount;
-              const clone = position < slideCount || position >= slideCount * 2;
-              return (
-              <div key={position} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={clone || slide !== index} className="flex size-full shrink-0 snap-start items-center justify-center">
-                {images[index] ? <StoreImage src={images[index].src} alt={images[index].alt} draggable={false} className="size-full object-contain" /> : <Icon name="image" aria-label="Product image coming soon" size="58.4%" className="[color:var(--semantics-colors-border-default)]" />}
-              </div>
-              );
-            })}
+          <div ref={viewportRef} tabIndex={0} aria-label="Product images" role="group" onKeyDown={(event) => { if (event.key === "ArrowLeft") { event.preventDefault(); carousel?.scrollPrev(); } else if (event.key === "ArrowRight") { event.preventDefault(); carousel?.scrollNext(); } }} className="size-full overflow-hidden touch-pan-y focus-visible:outline-(--semantics-colors-border-highlight) focus-visible:outline-offset-[-2px]">
+            <div className="flex h-full">
+              {Array.from({ length: slideCount }, (_, index) => (
+                <div key={index} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slideCount}`} aria-hidden={slide !== index} className="flex min-w-0 flex-[0_0_100%] items-center justify-center">
+                  {images[index] ? <StoreImage src={images[index].src} alt={images[index].alt} draggable={false} className="size-full object-contain" /> : <Icon name="image" aria-label="Product image coming soon" size="58.4%" className="[color:var(--semantics-colors-border-default)]" />}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-between md:flex">
             <button type="button" aria-label="Previous image" onClick={() => move(-1)} className="cursor-pointer border-0 bg-transparent p-0 [color:var(--semantics-colors-foreground-subtle)] focus-visible:outline-(--semantics-colors-border-highlight)"><Icon name="chevron-left" size="var(--primitives-spacing-8)" /></button>

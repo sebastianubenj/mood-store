@@ -25,6 +25,7 @@
     "@supabase/supabase-js": "^2.118.0",
     "@weaveui/ds": "*",
     "credit-card-type": "^10.3.1",
+    "embla-carousel-react": "^8.6.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.12.0"
