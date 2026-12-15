@@ -81,6 +81,15 @@ export const Checked: Story = {
   args: {
     defaultChecked: true,
   },
+  play: async ({ canvasElement }) => {
+    const radio = within(canvasElement).getByRole("radio");
+    const indicator = radio.nextElementSibling;
+    if (!(indicator instanceof HTMLElement)) throw new Error("Radio indicator is missing");
+    const controlBounds = radio.getBoundingClientRect();
+    const indicatorBounds = indicator.getBoundingClientRect();
+    await expect(Math.abs((controlBounds.left + controlBounds.width / 2) - (indicatorBounds.left + indicatorBounds.width / 2))).toBeLessThan(0.5);
+    await expect(Math.abs((controlBounds.top + controlBounds.height / 2) - (indicatorBounds.top + indicatorBounds.height / 2))).toBeLessThan(0.5);
+  },
 };
 
 export const CheckedInvalid: Story = {

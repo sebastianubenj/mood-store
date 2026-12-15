@@ -37,7 +37,7 @@ export function RadioToggle({
         defaultChecked={defaultChecked}
         disabled={disabled}
         aria-invalid={invalid}
-        className={`peer absolute inset-0 m-0 cursor-pointer appearance-none
+        className={`peer absolute inset-0 m-0 size-full box-border cursor-pointer appearance-none [-webkit-appearance:none]
           [border-radius:var(--primitives-radius-rounded-full)]
           [background-color:var(--semantics-colors-background-default)]
           border-solid border-(length:--primitives-stroke-width-stroke)
