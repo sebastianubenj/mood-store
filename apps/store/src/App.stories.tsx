@@ -780,7 +780,7 @@ export const SavedAddressesFlow: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Set as default shipping address" })).not.toBeChecked();
     await userEvent.click(canvas.getByRole("checkbox", { name: "Set as default shipping address" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save address" }));
-    await expect(canvas.getByRole("heading", { name: "Studio" })).toBeVisible();
+    await expect(await canvas.findByRole("heading", { name: "Studio" })).toBeVisible();
     await expect(within(canvas.getByRole("heading", { name: "Studio" }).closest("article")!).getByText("Default")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Bag, 1 item" }));
     await userEvent.click(await body.findByRole("button", { name: "Review bag" }));
@@ -1255,7 +1255,7 @@ export const AddedPaymentUsesSavedBillingAddress: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Use default shipping address as billing address" })).toBeChecked();
     await userEvent.click(canvas.getByRole("checkbox", { name: "Set as default payment method" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save card" }));
-    const card = canvas.getByText("Mastercard ····4444").closest("article")!;
+    const card = (await canvas.findByText("Mastercard ····4444")).closest("article")!;
     await expect(within(card).getByText("123 Main Street, Apt 4B")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Bag, 1 item" }));
     await userEvent.click(await body.findByRole("button", { name: "Saved addresses" }));

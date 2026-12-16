@@ -225,7 +225,7 @@ export const States: Story = {
     await expect(loadingButton).toBeDisabled();
     await expect(loadingButton).toHaveAttribute("aria-busy", "true");
     await expect(loadingButton).toHaveAttribute("data-loading", "true");
-    await expect(loadingButton.querySelector("svg.animate-spin")).toBeTruthy();
+    await expect(loadingButton.querySelector("svg")).toHaveClass("motion-safe:animate-spin");
     await expect(getComputedStyle(loadingButton).opacity).toBe("1");
   },
 };
@@ -272,7 +272,7 @@ async function expectLoadingButton(
   await expect(button).toHaveAccessibleName(name);
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute("aria-busy", "true");
-  await expect(button.querySelector("svg.animate-spin")).toBeTruthy();
+  await expect(button.querySelector("svg")).toHaveClass("motion-safe:animate-spin");
   await expect(getComputedStyle(button).pointerEvents).toBe("none");
 
   if (dataLoading) {
@@ -298,7 +298,7 @@ export const PrimaryLoading: Story = {
     await expectLoadingButton(button, { name: "Log in" });
     await expect(button).toHaveTextContent("Log in");
     await expect(svgs).toHaveLength(1);
-    await expect(svgs[0]).toHaveClass("animate-spin");
+    await expect(svgs[0]).toHaveClass("motion-safe:animate-spin");
   },
 };
 
@@ -331,7 +331,7 @@ export const IconOnlyLoading: Story = {
 
     await expectLoadingButton(button, { name: "Go back" });
     await expect(svgs).toHaveLength(1);
-    await expect(svgs[0]).toHaveClass("animate-spin");
+    await expect(svgs[0]).toHaveClass("motion-safe:animate-spin");
   },
 };
 

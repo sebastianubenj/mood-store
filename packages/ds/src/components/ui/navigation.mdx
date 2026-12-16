@@ -28,7 +28,7 @@ Do not use `Link` for these items. `Link` is underlined text. `NavigationLink` i
 
 Motion uses `semantics.motion` (durations, stagger, delay-reveal, standard easing). Reduced motion turns transitions off.
 
-During browser tests, opening the empty bag while the viewport changes can produce a transient `ResizeObserver loop completed with undelivered notifications` warning. No visual impact has been confirmed; the warning remains under investigation and is not suppressed. The browser tests verify that the open panel follows changes to the viewport and bar size.
+Browser tests verify that the open panel follows changes to the viewport and bar size without ResizeObserver loop warnings.
 
 ## Desktop
 

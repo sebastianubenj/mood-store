@@ -21,19 +21,32 @@ declare module "vitest/browser" {
 }
 
 test("the open bag follows the bar when the viewport or bar size changes", async () => {
-    await page.viewport(1200, 800);
-    await mount(<Navigation logoHref="#home" logoLabel="Home" searchLabel="Search" clearSearchLabel="Clear search" menuLabel="Menu" closeLabel="Close" backLabel="Back"><NavigationBagTrigger aria-label="Bag" signInHref="#login" /></Navigation>);
-    await userEvent.click(button("Bag")!);
-    await vi.waitFor(() => expect(query('[data-slot="navigation-bag-empty-title"]')).not.toBeNull());
-    await page.viewport(1280, 800);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const bar = query<HTMLElement>('[data-slot="navigation"]')!.getBoundingClientRect();
-    const panel = query<HTMLElement>('[data-slot="navigation-panel"]')!.getBoundingClientRect();
-    expect(panel.top).toBeCloseTo(bar.bottom, 0);
-    expect(panel.width).toBeCloseTo(bar.width, 0);
-    const barElement = query<HTMLElement>('[data-slot="navigation"]')!;
-    barElement.style.height = "80px";
-    await vi.waitFor(() => expect(query<HTMLElement>('[data-slot="navigation-panel"]')!.getBoundingClientRect().top).toBeCloseTo(barElement.getBoundingClientRect().bottom, 0));
+    const resizeErrors: string[] = [];
+    const onError = (event: ErrorEvent) => {
+      if (event.message.includes("ResizeObserver loop")) resizeErrors.push(event.message);
+    };
+    window.addEventListener("error", onError);
+    try {
+      await page.viewport(1200, 800);
+      await mount(<Navigation logoHref="#home" logoLabel="Home" searchLabel="Search" clearSearchLabel="Clear search" menuLabel="Menu" closeLabel="Close" backLabel="Back"><NavigationBagTrigger aria-label="Bag" signInHref="#login" /></Navigation>);
+      await userEvent.click(button("Bag")!);
+      await vi.waitFor(() => expect(query('[data-slot="navigation-bag-empty-title"]')).not.toBeNull());
+      await page.viewport(1280, 800);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const bar = query<HTMLElement>('[data-slot="navigation"]')!.getBoundingClientRect();
+      const panel = query<HTMLElement>('[data-slot="navigation-panel"]')!.getBoundingClientRect();
+      expect(panel.top).toBeCloseTo(bar.bottom, 0);
+      expect(panel.width).toBeCloseTo(bar.width, 0);
+      const barElement = query<HTMLElement>('[data-slot="navigation"]')!;
+      barElement.style.width = "80%";
+      await vi.waitFor(() => expect(query<HTMLElement>('[data-slot="navigation-panel"]')!.getBoundingClientRect().width).toBeCloseTo(barElement.getBoundingClientRect().width, 0));
+      barElement.style.height = "80px";
+      await vi.waitFor(() => expect(query<HTMLElement>('[data-slot="navigation-panel"]')!.getBoundingClientRect().top).toBeCloseTo(barElement.getBoundingClientRect().bottom, 0));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(resizeErrors).toEqual([]);
+    } finally {
+      window.removeEventListener("error", onError);
+    }
 });
 
 function SearchSample() {

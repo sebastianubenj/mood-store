@@ -1751,6 +1751,13 @@ function NavigationProduct({
     const bar = barElement;
     const wrapper = wrapperElement;
 
+    let widthFrame = 0;
+    function updatePanelWidth() {
+      if (!positionerElement) return;
+      const width = `${bar.getBoundingClientRect().width}px`;
+      positionerElement.style.setProperty("--navigation-panel-width", width);
+    }
+
     function measure() {
       wrapper.style.setProperty(
         "--navigation-bar-height",
@@ -1781,14 +1788,24 @@ function NavigationProduct({
     }
 
     measure();
-    const observer = new ResizeObserver(measure);
+    updatePanelWidth();
+    const observer = new ResizeObserver(() => {
+      measure();
+      // Resizing the observed positioner inside this delivery can defer further
+      // ResizeObserver notifications. Apply its width on the next frame.
+      cancelAnimationFrame(widthFrame);
+      widthFrame = requestAnimationFrame(updatePanelWidth);
+    });
     observer.observe(bar);
     for (const node of bar.querySelectorAll(
       ":scope > a, [data-slot=navigation-list], [data-slot=navigation-search-trigger], [data-slot=navigation-bag-trigger]",
     )) {
       observer.observe(node);
     }
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(widthFrame);
+    };
   }, [barElement, wrapperElement, positionerElement, isDesktop, children]);
 
   function setOpen(next: boolean) {
@@ -1979,7 +1996,7 @@ function NavigationProduct({
                 sideOffset={0}
                 collisionAvoidance={{ side: "none" }}
                 collisionPadding={0}
-                className="z-(--semantics-layer-panel) w-(--anchor-width) max-md:hidden"
+                className="z-(--semantics-layer-panel) w-(--navigation-panel-width) max-md:hidden"
               >
                 <NavigationMenu.Popup
                   ref={setPopupElement}
