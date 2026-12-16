@@ -136,7 +136,7 @@ const searchInputClassName = `min-w-0 flex-1 border-0 bg-transparent p-0 outline
   [&::-webkit-search-cancel-button]:hidden`;
 
 const TRIGGER_SELECTOR =
-  "[data-slot=navigation-link-menu-trigger],[data-slot=navigation-search-trigger],[data-slot=navigation-bag-trigger]";
+  "button[data-slot=navigation-link],[data-slot=navigation-link-menu-trigger],[data-slot=navigation-search-trigger],[data-slot=navigation-bag-trigger]";
 
 interface BagPanelConfig {
   signInHref: string;
@@ -1568,7 +1568,7 @@ function NavigationProduct({
   const suppressTriggerFocus = React.useRef(false);
 
   // Base UI returns focus to the trigger when a panel closes. After a pointer-only close that
-  // would show the chevron and its focus ring, so that focus move is undone.
+  // would show a focus ring (and, for links, the chevron), so that focus move is undone.
   React.useEffect(() => {
     function onFocusIn(event: FocusEvent) {
       const target = event.target as HTMLElement;
