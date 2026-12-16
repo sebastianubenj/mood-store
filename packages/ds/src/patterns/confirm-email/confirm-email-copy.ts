@@ -1,7 +1,7 @@
 export const CONFIRM_EMAIL_COPY = {
   title: "Check your email",
   descriptionBefore: "We've sent a confirmation link to ",
-  descriptionAfter: " Please verify your email to activate your account.",
+  descriptionAfter: " Open the link within 1 hour on the same browser and device to activate your account.",
   tipTitle: "Didn't receive the email?",
   tipDescription: "Check your spam folder or request a new confirmation email.",
   backToLogin: "Back to log in",
