@@ -41,7 +41,7 @@ export function ConfirmEmail({
           description={
             <>
               {CONFIRM_EMAIL_COPY.descriptionBefore}
-              <span className="underline">{email}</span>
+              <span className="[font-weight:var(--semantics-typography-label-font-weight)] text-(length:--semantics-typography-body-body-md-font-size) md:text-(length:--semantics-typography-body-body-lg-font-size)">{email}</span>
               {CONFIRM_EMAIL_COPY.descriptionAfter}
             </>
           }
