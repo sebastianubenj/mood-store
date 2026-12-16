@@ -1,3 +1,4 @@
+import { PageLoading } from "@/components/ui/page-loading";
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -267,7 +268,7 @@ export function App() {
       <ScrollToTop />
       <PageTitle />
       <AuthLinkRedirect />
-      <AddressesProvider><PaymentMethodsProvider><Suspense fallback={null}>
+      <AddressesProvider><PaymentMethodsProvider><Suspense fallback={<main><PageLoading /></main>}>
         <Routes>
           <Route path="/" element={<StoreRoute />} />
           <Route path="/bag" element={<StoreRoute showBag />} />

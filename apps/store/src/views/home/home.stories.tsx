@@ -47,7 +47,7 @@ export const ClearSearchDesktop: Story = {
     await new Promise((resolve) => setTimeout(resolve, 600));
     await expect(search).toBeVisible();
     await expect(panel.getBoundingClientRect().height).toBeLessThan(height);
-    await userEvent.hover(canvas.getByRole("link", { name: "Discover" }));
+    await userEvent.hover(canvas.getByRole("button", { name: "Discover" }));
     await waitFor(() => expect(body.getByRole("heading", { name: "Discover" })).toBeVisible());
     await waitFor(() => expect(panel.getBoundingClientRect().height).toBeLessThan(height));
   },
@@ -169,13 +169,13 @@ export const BrowseProduct: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
-    await userEvent.hover(canvas.getByRole("link", { name: "Products" }));
+    await userEvent.hover(canvas.getByRole("button", { name: "Products" }));
     for (const name of ["Synths & Samplers", "Controllers & Mixers", "Mics & Recorders", "Speakers"]) {
       await waitFor(() => expect(body.getByRole("heading", { name })).toBeVisible());
     }
     await userEvent.click(await body.findByRole("link", { name: "A01 Synth Pad" }));
     await waitFor(() => expect(canvas.getByRole("article", { name: "A01 Synth Pad" })).toHaveFocus());
-    await expect(canvas.queryByRole("button", { name: "Products menu" })).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryByRole("button", { name: "Products" })).toHaveAttribute("aria-expanded", "false");
   },
 };
 
@@ -205,7 +205,7 @@ export const BrowseLearn: Story = {
     const mark = canvas.getByRole("link", { name: "Home" }).getBoundingClientRect();
     const bag = canvas.getByRole("button", { name: "Bag" }).getBoundingClientRect();
     await expect(bag.right - mark.left).toBeCloseTo(658, 0);
-    await userEvent.hover(canvas.getByRole("link", { name: "Learn" }));
+    await userEvent.hover(canvas.getByRole("button", { name: "Learn" }));
     await waitFor(() => expect(body.getByRole("heading", { name: "Learn" })).toBeVisible());
     for (const name of ["Getting started", "Product setup", "Care & maintenance"]) {
       await waitFor(() => expect(body.getByRole("link", { name })).toBeVisible());

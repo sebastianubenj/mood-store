@@ -1,9 +1,8 @@
+import { infoHeadingLg as heading, infoBody as body } from "@/components/ui/informational-typography";
 import { useState, type FormEvent } from "react";
 import { Button, Field, Input, Link, Select, SelectContent, SelectItem, Textarea } from "@weaveui/ds";
 import { InformationalHeader } from "@/components/ui/informational-header";
 
-const body = "m-0 font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-lg-font-size) leading-(--semantics-typography-body-body-lg-lh-normal) tracking-(--semantics-typography-body-body-lg-tracking-tight) [color:var(--semantics-colors-foreground-subtle-on-subtle)]";
-const heading = "m-0 font-sans [font-weight:var(--semantics-typography-heading-font-weight)] text-(length:--semantics-typography-heading-heading-lg-font-size) leading-(--semantics-typography-heading-heading-lg-lh-tight) tracking-(--semantics-typography-heading-heading-lg-tracking-tight)";
 const link = "font-sans [font-weight:var(--semantics-typography-label-font-weight)] text-(length:--semantics-typography-label-label-md-font-size) leading-(--semantics-typography-label-label-md-lh-snug) tracking-(--semantics-typography-label-label-md-tracking-0-125) [color:var(--semantics-colors-foreground-default)]";
 type FieldName = "contact-name" | "contact-email" | "contact-topic" | "contact-message";
 type Errors = Partial<Record<FieldName, string>>;

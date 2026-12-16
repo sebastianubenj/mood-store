@@ -1288,7 +1288,7 @@ export const BehindTheDesignRoute: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("heading", { level: 1, name: "Designed to bring ideas to life." })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Read our philosophy" })).toHaveAttribute("href", "/about/our-philosophy");
-    await userEvent.hover(canvas.getByRole("link", { name: "Discover" }));
+    await userEvent.hover(canvas.getByRole("button", { name: "Discover" }));
     await expect(await within(document.body).findByRole("link", { name: "Behind the design" })).toHaveAttribute("href", "/discover/behind-the-design");
   },
 };
@@ -1299,7 +1299,7 @@ export const CreativeWorkflowsRoute: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("heading", { level: 1, name: "Follow the sound." })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Explore products" })).toHaveAttribute("href", "/#products");
-    await userEvent.hover(canvas.getByRole("link", { name: "Discover" }));
+    await userEvent.hover(canvas.getByRole("button", { name: "Discover" }));
     await expect(await within(document.body).findByRole("link", { name: "Creative workflows" })).toHaveAttribute("href", "/discover/creative-workflows");
   },
 };
@@ -1311,7 +1311,7 @@ export const GettingStartedRoute: Story = {
     await expect(await canvas.findByRole("heading", { level: 1, name: "Getting started." })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Discover creative workflows" })).toHaveAttribute("href", "/discover/creative-workflows");
     await expect(within(canvas.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/learn/getting-started");
-    await userEvent.hover(canvas.getByRole("link", { name: "Learn" }));
+    await userEvent.hover(canvas.getByRole("button", { name: "Learn" }));
     await waitFor(() => {
       const links = within(document.body).getAllByRole("link", { name: "Getting started" });
       expect(links.length).toBeGreaterThanOrEqual(2);

@@ -1,3 +1,4 @@
+import { DefaultBadge } from "@/components/ui/default-badge";
 import { useState, type FormEvent } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { ValidationForm } from "@/components/form-validation";
@@ -14,7 +15,6 @@ const label = "font-sans [font-weight:var(--semantics-typography-label-font-weig
 const body = "font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-md-font-size) leading-(--semantics-typography-body-body-md-lh-normal) tracking-(--semantics-typography-body-body-md-tracking-tight)";
 const menuItem = "flex w-full items-center rounded-(--primitives-radius-rounded-10) px-(--primitives-spacing-2) py-(--primitives-spacing-out-of-scale-2-5) font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-lg-font-size) leading-(--semantics-typography-body-body-lg-lh-normal) tracking-(--semantics-typography-body-body-lg-tracking-tight) outline-none data-[highlighted]:[background-color:var(--semantics-colors-background-subtle)] data-[disabled]:opacity-(--primitives-opacity-opacity-50)";
 
-function DefaultBadge() { return <span data-badge className="rounded-(--primitives-radius-rounded-sm) border-(length:--primitives-stroke-width-stroke) [border-color:var(--semantics-colors-border-highlight)] [background-color:var(--semantics-colors-background-info-op10)] px-(--primitives-spacing-1) font-sans [font-weight:var(--semantics-typography-body-font-weight)] text-(length:--semantics-typography-body-body-sm-font-size) leading-(--semantics-typography-body-body-sm-lh-normal) tracking-(--semantics-typography-body-body-sm-tracking-tight) [color:var(--semantics-colors-foreground-highlight)]">Default</span>; }
 
 function AddressMenu({ name, isDefault, onSetDefault, onEdit, onDelete, disabled }: { name: string; isDefault: boolean; onSetDefault: () => void; onEdit: () => void; onDelete: () => void; disabled?: boolean }) {
   return <Menu.Root>
