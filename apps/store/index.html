@@ -14,7 +14,7 @@
         preload.as = "image";
         preload.type = "image/avif";
         preload.setAttribute("imagesrcset", "/product-sp-16-800.avif 800w, /product-sp-16.avif 1380w");
-        preload.setAttribute("imagesizes", "(max-width: 767px) calc(100vw - 32px), 100vw");
+        preload.setAttribute("imagesizes", "(min-width: 84rem) 389px, (min-width: 48rem) 31vw, calc(100vw - 32px)");
         preload.fetchPriority = "high";
         document.head.append(preload);
       }

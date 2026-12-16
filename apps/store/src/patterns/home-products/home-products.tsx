@@ -11,6 +11,12 @@ const headingClassName = `m-0 w-full scroll-mt-(--primitives-spacing-20) font-sa
   tracking-(--semantics-typography-heading-heading-xl-tracking-tight)
   [color:var(--semantics-colors-foreground-default)]`;
 
+// `sizes` cannot use CSS custom properties. These widths follow the catalog grid's
+// 80rem maximum, 2rem desktop margins and 1.5rem gutters; horizontal images
+// occupy the height of their two-column media box, rather than its full width.
+const horizontalImageSizes = "(min-width: 84rem) 389px, (min-width: 48rem) 31vw, calc(100vw - 32px)";
+const verticalImageSizes = "(min-width: 84rem) 302px, (min-width: 48rem) 25vw, calc(100vw - 32px)";
+
 export type { HomeProduct } from "@/lib/catalog";
 
 export interface HomeProductsProps {
@@ -51,6 +57,7 @@ export function HomeProducts({ onAction }: HomeProductsProps) {
               src={product.src}
               imageLoading={index === 0 ? "eager" : "lazy"}
               imagePriority={index === 0 ? "high" : undefined}
+              imageSizes={product.layout === "horizontal" ? horizontalImageSizes : verticalImageSizes}
               alt={product.alt}
               onAction={
                 onAction
