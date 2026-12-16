@@ -42,6 +42,9 @@ const Register = lazy(() =>
 const ResetPassword = lazy(() =>
   import("@/views/reset-password/reset-password").then(({ ResetPassword }) => ({ default: ResetPassword })),
 );
+const ResendConfirmation = lazy(() =>
+  import("@/views/resend-confirmation/resend-confirmation").then(({ ResendConfirmation }) => ({ default: ResendConfirmation })),
+);
 
 const EMAIL_NOT_CONFIRMED =
   "Confirm your email before signing in. Check your inbox for the confirmation link.";
@@ -98,14 +101,22 @@ function StoreRoute({ showBag = false, showCheckout = false, showConfirmation = 
 function AuthLinkRedirect() {
   const { ready, linkError, clearLinkError } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!ready || !linkError) return;
     clearLinkError();
-    navigate("/expired-link", { replace: true });
-  }, [ready, linkError, clearLinkError, navigate]);
+    const kind = pathname === "/login" ? "confirmation" : pathname === "/reset-password" ? "recovery" : "unknown";
+    navigate("/expired-link", { replace: true, state: { kind } });
+  }, [ready, linkError, clearLinkError, navigate, pathname]);
 
   return null;
+}
+
+function ExpiredLinkRoute() {
+  const { state } = useLocation();
+  const kind = state?.kind === "confirmation" || state?.kind === "recovery" ? state.kind : "unknown";
+  return <ExpiredLink logoHref="/" forgotPasswordHref="/forgot-password" confirmationHref="/resend-confirmation" kind={kind} />;
 }
 
 function LoginRoute() {
@@ -209,7 +220,7 @@ function ResetPasswordRoute() {
     // Wait until the email-link exchange finishes. "Not logged in yet" is not
     // the same as an expired link while that exchange is still running.
     if (!ready || linkError || error || completing) return;
-    if (!loggedIn) navigate("/expired-link", { replace: true });
+    if (!loggedIn) navigate("/expired-link", { replace: true, state: { kind: "recovery" } });
   }, [ready, loggedIn, linkError, error, completing, navigate]);
 
   if (error && !loggedIn) return <AuthLayout logoHref="/"><Button onClick={retry}>Try again</Button></AuthLayout>;
@@ -230,7 +241,7 @@ function ResetPasswordRoute() {
           return;
         }
         if (result === "expired") {
-          navigate("/expired-link", { replace: true });
+          navigate("/expired-link", { replace: true, state: { kind: "recovery" } });
           return;
         }
         return result;
@@ -300,8 +311,9 @@ export function App() {
           />
           <Route
             path="/expired-link"
-            element={<ExpiredLink logoHref="/" forgotPasswordHref="/forgot-password" />}
+            element={<ExpiredLinkRoute />}
           />
+          <Route path="/resend-confirmation" element={<ResendConfirmation onSend={resendConfirmationEmail} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense></PaymentMethodsProvider></AddressesProvider>

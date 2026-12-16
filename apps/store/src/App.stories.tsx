@@ -180,7 +180,20 @@ export const ExpiredLinkWithExistingSession: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("heading", { name: "This link is not valid" })).toBeVisible();
     await expect(canvas.queryByLabelText("Password")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "Request a new link" })).toHaveAttribute("href", "/forgot-password");
     await expect(mockAuth.exchangeCodeForSession).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const ExpiredConfirmationLink: Story = {
+  parameters: { route: "/login" },
+  beforeEach: () => {
+    window.history.replaceState({}, "", "/login?code=expired-confirmation");
+    mockAuth.exchangeCodeForSession.mockResolvedValue({ data: { user: null, session: null }, error: { code: "flow_state_expired" } as AuthError });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("link", { name: "Request a new link" })).toHaveAttribute("href", "/resend-confirmation");
   },
 };
 
